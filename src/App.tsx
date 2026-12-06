@@ -686,6 +686,16 @@ function StaffManagementScreen({
       showToast('กรุณากรอกชื่อและรหัส PIN 4 หลัก', 'error');
       return;
     }
+    const normalizedNewName = name.trim().toLowerCase();
+const isDuplicateStaff = staffList.some(
+  (staff) => (staff.name || '').trim().toLowerCase() === normalizedNewName
+);
+
+if (isDuplicateStaff) {
+  showToast('มีชื่อพนักงานนี้อยู่ในระบบแล้ว', 'error');
+  return;
+}
+
     if (!user || !firestoreDb) return;
     try {
       const id = `user-${Date.now()}`;
