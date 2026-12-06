@@ -802,8 +802,18 @@ function QuickPOSScreen({
   const [rememberDate, setRememberDate] = useState<boolean>(true);
   const [dayOfWeek, setDayOfWeek] = useState<string>('ศุกร์');
   const [date, setDate] = useState<string>(() => new Date().toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' }));
-  const [time, setTime] = useState<string>(() => new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
-
+  const [time, setTime] = useState<string>(() => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  });
+  const toInputDateValue = (rawDate: string): string => {
+    const dt = parseOrderDate(rawDate);
+    if (isNaN(dt.getTime())) return '';
+    const yyyy = String(dt.getFullYear());
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
   const [channel, setChannel] = useState<string>('Walk-in');
   const [tableNumber, setTableNumber] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
@@ -994,8 +1004,53 @@ function QuickPOSScreen({
             <select value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)} className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
               {DAYS_OF_WEEK.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
-            <input type="text" value={date} onChange={(e) => setDate(e.target.value)} placeholder="วว/ดด/ปปปป" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
-            <input type="text" value={time} onChange={(e) => setTime(e.target.value)} placeholder="HH:mm" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            <input
+              type="date"
+              value={toInputDateValue(date)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (!val) return;
+                const [yStr, mStr, dStr] = val.split('-');
+                const yearNum = Number(yStr);
+                const monthNum = Number(mStr);
+                const dayNum = Number(dStr);
+                const dt = new Date(yearNum, monthNum - 1, dayNum);
+                if (!isNaN(dt.getTime())) {
+                  setDayOfWeek(DAYS_OF_WEEK[dt.getDay()]);
+                  setDate(`${String(dayNum).padStart(2, '0')}/${String(monthNum).padStart(2, '0')}/${yearNum}`);
+                }
+              }}
+              className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"
+            />
+            <div className="flex items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs">
+              <select
+                aria-label="ชั่วโมง"
+                value={(time || '12:00').slice(0, 2)}
+                onChange={(e) => {
+                  const currentMin = ((time || '12:00').split(':')[1] || '00').slice(0, 2).padStart(2, '0');
+                  setTime(`${e.target.value}:${currentMin}`);
+                }}
+                className="bg-transparent font-medium text-slate-800 focus:outline-none cursor-pointer"
+              >
+                {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')).map((hh) => (
+                  <option key={hh} value={hh}>{hh}</option>
+                ))}
+              </select>
+              <span className="font-semibold text-slate-500">:</span>
+              <select
+                aria-label="นาที"
+                value={((time || '12:00').split(':')[1] || '00').slice(0, 2).padStart(2, '0')}
+                onChange={(e) => {
+                  const currentHour = ((time || '12:00').split(':')[0] || '12').padStart(2, '0').slice(0, 2);
+                  setTime(`${currentHour}:${e.target.value}`);
+                }}
+                className="bg-transparent font-medium text-slate-800 focus:outline-none cursor-pointer"
+              >
+                {Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0')).map((mm) => (
+                  <option key={mm} value={mm}>{mm}</option>
+                ))}
+              </select>
+            </div>
             <select value={channel} onChange={(e) => setChannel(e.target.value)} className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
               <option value="Walk-in">Walk-in</option>
               <option value="โทรศัพท์สั่ง">โทรศัพท์สั่ง</option>
