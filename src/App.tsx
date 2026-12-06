@@ -938,7 +938,44 @@ function QuickPOSScreen({
     ) * 100
   ) / 100;
   const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
-  const isPaymentExact = paymentDiff === 0;
+  const isPaymentExact = paymentDiff === 0; 
+  const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
+  const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง';
+
+  const hasTableOrCustomer =
+    String(tableNumber || '').trim().length > 0 ||
+    String(customerName || '').trim().length > 0;
+
+  useEffect(() => {
+    if (isShopeeChannel) {
+      setPayCash('');
+      setPayKBank('');
+      setPayOmsin('');
+    } else if (isWalkInOrPhone) {
+      setPayShopee('');
+    }
+  }, [isShopeeChannel, isWalkInOrPhone]);
+
+  const handleMoneyChange = (
+    rawValue: string,
+    setter: React.Dispatch<React.SetStateAction<string>>
+  ) => {
+    if (rawValue === '') {
+      setter('');
+      return;
+    }
+    const cleaned = rawValue.replace(/-/g, '');
+    const num = Number(cleaned);
+    if (!Number.isNaN(num) && num >= 0) {
+      setter(cleaned);
+    }
+  };
+
+  const preventMinusKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+    }
+  };
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
@@ -1173,7 +1210,15 @@ function QuickPOSScreen({
         )}
 
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <input type="number" value={appDiscount} onChange={(e) => setAppDiscount(e.target.value)} placeholder="ส่วนลดบิล (บาท)" className="rounded-xl border border-slate-300 px-2.5 py-2" />
+        <input
+    type="number"
+    min="0"
+    onKeyDown={preventMinusKey}
+    value={appDiscount}
+    onChange={(e) => handleMoneyChange(e.target.value, setAppDiscount)}
+    placeholder="ส่วนลดบิล (บาท)"
+    className="rounded-xl border border-slate-300 px-2.5 py-2"
+  />
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
         </div>
 
@@ -1187,12 +1232,56 @@ function QuickPOSScreen({
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <input type="number" value={payCash} onChange={(e) => setPayCash(e.target.value)} placeholder="เงินสด" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payKBank} onChange={(e) => setPayKBank(e.target.value)} placeholder="โอน KBank" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payOmsin} onChange={(e) => setPayOmsin(e.target.value)} placeholder="โอนออมสิน" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payThaiPlus} onChange={(e) => setPayThaiPlus(e.target.value)} placeholder="ThaiPlus" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payShopee} onChange={(e) => setPayShopee(e.target.value)} placeholder="ShopeeFood" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-          </div>
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payCash}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayCash)}
+      placeholder="เงินสด"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payKBank}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayKBank)}
+      placeholder="โอน KBank"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payOmsin}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayOmsin)}
+      placeholder="โอนออมสิน"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      onKeyDown={preventMinusKey}
+      value={payThaiPlus}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayThaiPlus)}
+      placeholder="ThaiPlus"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isWalkInOrPhone}
+      onKeyDown={preventMinusKey}
+      value={payShopee}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayShopee)}
+      placeholder="ShopeeFood"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+  </div>
         </div>
 
         <div className="border-t border-slate-200 pt-3 space-y-1">
@@ -1211,11 +1300,15 @@ function QuickPOSScreen({
     )}
   </div>
 </div>
-
+{!hasTableOrCustomer && (
+  <p className="text-xs font-medium text-rose-600 text-center mb-1.5">
+    กรุณากรอกเลขโต๊ะ หรือชื่อลูกค้าอย่างน้อย 1 อย่างก่อนบันทึกบิล
+  </p>
+)}
 
         <button
           type="button"
-          disabled={cart.length === 0 || isSaving || !isPaymentExact}
+          disabled={cart.length === 0 || isSaving || !isPaymentExact || !hasTableOrCustomer}
           onClick={handleCheckout}
           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
         >
