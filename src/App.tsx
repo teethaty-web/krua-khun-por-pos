@@ -556,7 +556,8 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto p-3 sm:p-5">
         {activeTab === 'pos' && (
-          <QuickPOSScreen
+          <QuickPOSScreen orders={orders}
+          showToast={showToast}
             onSaveOrder={handleSaveOrderToDB}
             editingOrder={editingOrder}
             onCancelEdit={() => setEditingOrder(null)}
@@ -799,11 +800,15 @@ if (isDuplicateStaff) {
 function QuickPOSScreen({
   onSaveOrder,
   editingOrder,
-  onCancelEdit
+  onCancelEdit,
+  orders,
+  showToast
 }: {
   onSaveOrder: (orderData: Omit<OrderRecord, 'id'>) => Promise<boolean>;
   editingOrder: OrderRecord | null;
   onCancelEdit: () => void;
+  orders: OrderRecord[];
+  showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [cart, setCart] = useState<CartItem[]>([]);
