@@ -1764,13 +1764,14 @@ function AnalyticsDashboard({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-2 pr-3">เลขบิล</th>
                 <th className="py-2 pr-3">วัน/เวลา</th>
                 <th className="py-2 pr-3">ช่องทาง / ลูกค้า</th>
                 <th className="py-2 pr-3">รายการ</th>
+                <th className="py-2 pr-3">ผู้บันทึก</th>
                 <th className="py-2 pr-3 text-right">ยอดสุทธิ</th>
                 <th className="py-2 text-right">จัดการ</th>
               </tr>
@@ -1783,7 +1784,8 @@ function AnalyticsDashboard({
                   <td className="py-2 pr-3">{o.channel} • {o.tableOrCustomer}</td>
                   <td className="py-2 pr-3 max-w-xs truncate">
                     {(o.items || []).map(i => `${i.name} x${i.quantity}`).join(', ')}
-                  </td>
+                    </td>
+                <td className="py-2 pr-3 text-slate-600">{(o as any).recordedBy || '-'}</td>
                   <td className="py-2 pr-3 text-right font-bold text-amber-600">{Number(o.totalAmount || 0).toLocaleString()}฿</td>
                   <td className="py-2 text-right space-x-1">
                     <button type="button" onClick={() => onEditOrder(o)} className="px-2 py-1 rounded bg-slate-100 text-slate-700">
