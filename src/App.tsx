@@ -1520,7 +1520,8 @@ function AnalyticsDashboard({
           (o.tableOrCustomer || '').toLowerCase().includes(q) ||
           (o.shopeeOrderId || '').toLowerCase().includes(q) ||
           (o.note || '').toLowerCase().includes(q) ||
-          (o.items || []).some(i => i.name.toLowerCase().includes(q));
+          (o.items || []).some(i => i.name.toLowerCase().includes(q)) ||
+            ((o as any).recordedBy || '').toLowerCase().includes(q);
         if (!matchText) return false;
       }
 
