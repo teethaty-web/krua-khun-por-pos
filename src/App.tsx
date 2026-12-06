@@ -928,6 +928,17 @@ function QuickPOSScreen({
     setPayKBank(target === 'kbank' ? String(totalAmount) : '');
     setPayShopee(target === 'shopee' ? String(totalAmount) : '');
   };
+  const enteredPaymentTotal = Math.round(
+    (
+      (Number(payCash) || 0) +
+      (Number(payKBank) || 0) +
+      (Number(payOmsin) || 0) +
+      (Number(payThaiPlus) || 0) +
+      (Number(payShopee) || 0)
+    ) * 100
+  ) / 100;
+  const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
+  const isPaymentExact = paymentDiff === 0;
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
@@ -1160,17 +1171,7 @@ function QuickPOSScreen({
             ))}
           </div>
         )}
-const enteredPaymentTotal = Math.round(
-  (
-    (Number(payCash) || 0) +
-    (Number(payKBank) || 0) +
-    (Number(payOmsin) || 0) +
-    (Number(payThaiPlus) || 0) +
-    (Number(payShopee) || 0)
-  ) * 100
-) / 100;
-const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
-const isPaymentExact = paymentDiff === 0;
+
         <div className="grid grid-cols-2 gap-2 text-xs">
           <input type="number" value={appDiscount} onChange={(e) => setAppDiscount(e.target.value)} placeholder="ส่วนลดบิล (บาท)" className="rounded-xl border border-slate-300 px-2.5 py-2" />
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
