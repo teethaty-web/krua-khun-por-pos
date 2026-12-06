@@ -90,6 +90,8 @@ interface StaffUser {
   pin: string;
 }
 
+type BagTypeOption = 'ถุง/ห่อกระดาษ' | 'กล่อง PP';
+
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
@@ -476,86 +478,83 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#006400] text-slate-800 font-sans">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0">
-              <Utensils className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="font-extrabold text-sm sm:text-lg text-slate-800 leading-tight">
-                ครัวคุณปอNBLP
-              </h1>
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                <span>ผู้ใช้งาน: <strong className="text-slate-700">{currentUser.name}</strong></span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                  currentUser.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
-                }`}>
-                  {currentUser.role}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-              <button
-                onClick={() => setActiveTab('pos')}
-                className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
-                  activeTab === 'pos' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="hidden sm:inline">คีย์ออเดอร์</span>
-              </button>
-              {currentUser.role === 'admin' && (
-                <>
-                  <button
-                    onClick={() => setActiveTab('dashboard')}
-                    className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
-                      activeTab === 'dashboard' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    <span className="hidden sm:inline">Dashboard</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('staff')}
-                    className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
-                      activeTab === 'staff' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Users className="w-4 h-4" />
-                    <span className="hidden sm:inline">จัดการพนักงาน</span>
-                  </button>
-                </>
-              )}
-            </div>
-            <button
-              onClick={() => {
-                setCurrentUser(null);
-                setEditingOrder(null);
-              }}
-              className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-              title="ออกจากระบบ"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       {toast && (
-        <div className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white flex items-center gap-2 ${
-          toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-        }`}>
-          <CheckCircle2 className="w-4 h-4" />
+        <div
+          className={`fixed bottom-4 right-4 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium ${
+            toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
+          }`}
+        >
           {toast.message}
         </div>
       )}
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-5">
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">
+              <Utensils className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-base sm:text-lg font-bold leading-tight">ครัวคุณป้อ POS</h1>
+              <p className="text-xs text-slate-500">
+                ผู้ใช้งาน: <span className="font-medium text-slate-700">{currentUser.name}</span> ({currentUser.role})
+              </p>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('pos')}
+              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition ${
+                activeTab === 'pos' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              คีย์บิล POS
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition ${
+                activeTab === 'dashboard' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              Dashboard
+            </button>
+
+            {currentUser.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('staff')}
+                className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition ${
+                  activeTab === 'staff' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                พนักงาน
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentUser(null);
+                setEditingOrder(null);
+              }}
+              className="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1"
+            >
+              <LogOut className="w-4 h-4" />
+              ออก
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto p-3 sm:p-5">
         {activeTab === 'pos' && (
           <QuickPOSScreen
             onSaveOrder={handleSaveOrderToDB}
@@ -563,7 +562,8 @@ export default function App() {
             onCancelEdit={() => setEditingOrder(null)}
           />
         )}
-        {activeTab === 'dashboard' && currentUser.role === 'admin' && (
+
+        {activeTab === 'dashboard' && (
           <AnalyticsDashboard
             orders={displayOrders}
             isMock={orders.length === 0}
@@ -571,6 +571,7 @@ export default function App() {
             onEditOrder={handleStartEditOrder}
           />
         )}
+
         {activeTab === 'staff' && currentUser.role === 'admin' && (
           <StaffManagementScreen
             staffList={staffList}
@@ -606,66 +607,59 @@ function LoginScreen({ staffList, onLogin }: { staffList: StaffUser[]; onLogin: 
       setError('รหัส PIN ไม่ถูกต้อง');
       return;
     }
+    setError('');
     onLogin(found);
   };
 
   return (
-    <div className="min-h-screen bg-[#006400] flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-md w-full p-6 sm:p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 bg-orange-600 rounded-2xl flex items-center justify-center text-white mx-auto shadow-md">
-            <Lock className="w-7 h-7" />
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+            <Lock className="w-5 h-5" />
           </div>
-          <h1 className="text-xl font-extrabold text-slate-800">เข้าสู่ระบบ POS</h1>
-          <p className="text-xs text-slate-500">เลือกชื่อพนักงานและกรอกรหัส PIN 4 หลัก</p>
+          <div>
+            <h2 className="text-lg font-bold">เข้าสู่ระบบ POS</h2>
+            <p className="text-xs text-slate-500">เลือกบัญชีและกรอกรหัส PIN 4 หลัก</p>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">เลือกผู้ใช้งาน</label>
-            <select
-              value={selectedId}
-              onChange={(e) => { setSelectedId(e.target.value); setError(''); }}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800"
-            >
-              {staffList.map(s => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.role === 'admin' ? 'Admin' : 'Staff'})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">รหัส PIN 4 หลัก</label>
-            <input
-              type="password"
-              maxLength={4}
-              inputMode="numeric"
-              placeholder="••••"
-              value={pin}
-              onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setError(''); }}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-2xl font-extrabold tracking-widest focus:outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </div>
-
-          {error && <p className="text-xs font-bold text-red-600 text-center">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={pin.length < 4}
-            className="w-full py-3 bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition-all"
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">ผู้ใช้งาน</label>
+          <select
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
           >
-            เข้าสู่ระบบ
-          </button>
-        </form>
-
-        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-500 space-y-1">
-          <p className="font-bold text-slate-700">รหัสเริ่มต้นสำหรับทดสอบ:</p>
-          <p>• เจ้าของร้าน (Admin): PIN <span className="font-mono font-bold text-slate-800">1234</span></p>
-          <p>• พนักงาน 1 (Staff): PIN <span className="font-mono font-bold text-slate-800">0000</span></p>
+            {staffList.map((st) => (
+              <option key={st.id} value={st.id}>
+                {st.name} ({st.role})
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
+
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">รหัส PIN</label>
+          <input
+            type="password"
+            maxLength={4}
+            value={pin}
+            onChange={(e) => setPin(e.target.value)}
+            placeholder="••••"
+            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-center tracking-widest text-lg"
+          />
+        </div>
+
+        {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+
+        <button
+          type="submit"
+          className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition"
+        >
+          เข้าสู่ระบบ
+        </button>
+      </form>
     </div>
   );
 }
@@ -729,83 +723,61 @@ function StaffManagementScreen({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-4">
-        <h2 className="font-bold text-base text-slate-800 flex items-center gap-2">
-          <UserPlus className="w-5 h-5 text-orange-600" />
-          เพิ่มพนักงานใหม่
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <form onSubmit={handleAddStaff} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h2 className="text-base font-bold flex items-center gap-2">
+          <UserPlus className="w-4 h-4 text-amber-500" />
+          เพิ่มบัญชีพนักงาน
         </h2>
-        <form onSubmit={handleAddStaff} className="space-y-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">ชื่อพนักงาน</label>
-            <input
-              type="text"
-              placeholder="เช่น น้องเอ, พี่บี"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">สิทธิ์การใช้งาน (Role)</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value === 'admin' ? 'admin' : 'staff')}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
-            >
-              <option value="staff">Staff (คีย์ออเดอร์อย่างเดียว)</option>
-              <option value="admin">Admin (ดูยอดขาย/แก้ไขบิล/จัดการพนักงาน)</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">ตั้งรหัส PIN 4 หลัก</label>
-            <input
-              type="text"
-              maxLength={4}
-              inputMode="numeric"
-              placeholder="เช่น 1122"
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl shadow-sm text-sm"
-          >
-            บันทึกพนักงาน
-          </button>
-        </form>
-      </div>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="ชื่อพนักงาน"
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+        />
+        <select
+          value={role}
+          onChange={(e) => setRole(e.target.value === 'admin' ? 'admin' : 'staff')}
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+        >
+          <option value="staff">Staff (คีย์บิล)</option>
+          <option value="admin">Admin (จัดการระบบ)</option>
+        </select>
+        <input
+          type="text"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+          placeholder="รหัส PIN 4 หลัก"
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+        />
+        <button type="submit" className="w-full py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold">
+          บันทึกพนักงาน
+        </button>
+      </form>
 
-      <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-200">
-          <h2 className="font-bold text-base text-slate-800 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-purple-600" />
-            รายชื่อผู้ใช้งานทั้งหมด ({staffList.length} คน)
-          </h2>
-        </div>
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h2 className="text-base font-bold flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          รายชื่อผู้ใช้งาน ({staffList.length})
+        </h2>
         <div className="divide-y divide-slate-100">
-          {staffList.map(s => (
-            <div key={s.id} className="p-4 flex items-center justify-between hover:bg-slate-50">
+          {staffList.map((st) => (
+            <div key={st.id} className="py-2.5 flex items-center justify-between text-sm">
               <div>
-                <p className="font-bold text-slate-800 text-sm">{s.name}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                    s.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
-                  }`}>
-                    {s.role}
-                  </span>
-                  <span className="text-xs text-slate-400 font-mono">PIN: {s.pin}</span>
-                </div>
+                <p className="font-medium">{st.name}</p>
+                <p className="text-xs text-slate-500">สิทธิ์: {st.role} | PIN: {st.pin}</p>
               </div>
-              <button
-                onClick={() => handleDeleteStaff(s.id)}
-                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-                title="ลบพนักงาน"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              {st.id !== currentUser.id && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteStaff(st.id)}
+                  className="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"
+                >
+                  ลบ
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -1003,16 +975,58 @@ function QuickPOSScreen({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div className="lg:col-span-7 xl:col-span-8 space-y-4">
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {CATEGORIES.map(cat => (
+      <div className="lg:col-span-7 space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500">เลขที่บิล: <strong className="text-slate-800">{liveBillNumber}</strong></span>
+            {editingOrder && (
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"
+              >
+                ยกเลิกการแก้ไข
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <select value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)} className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+              {DAYS_OF_WEEK.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <input type="text" value={date} onChange={(e) => setDate(e.target.value)} placeholder="วว/ดด/ปปปป" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            <input type="text" value={time} onChange={(e) => setTime(e.target.value)} placeholder="HH:mm" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            <select value={channel} onChange={(e) => setChannel(e.target.value)} className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+              <option value="Walk-in">Walk-in</option>
+              <option value="โทรศัพท์สั่ง">โทรศัพท์สั่ง</option>
+              <option value="ShopeeFood">ShopeeFood</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {channel === 'Walk-in' && (
+              <input type="text" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="เลขโต๊ะ" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            )}
+            <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="ชื่อลูกค้า" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            {channel === 'ShopeeFood' && (
+              <input type="text" value={shopeeOrderId} onChange={(e) => setShopeeOrderId(e.target.value)} placeholder="เลขออเดอร์ ShopeeFood" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            )}
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+            <input type="checkbox" checked={rememberDate} onChange={(e) => setRememberDate(e.target.checked)} />
+            จำวันที่และเวลาไว้สำหรับบิลถัดไป
+          </label>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-                selectedCategory === cat.id
-                  ? 'bg-orange-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+                selectedCategory === cat.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
               }`}
             >
               {cat.label}
@@ -1020,262 +1034,90 @@ function QuickPOSScreen({
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {filteredMenu.map(item => (
-            <button
-              key={item.id}
-              onClick={() => (item.isDrink ? handleQuickAddDrink(item) : setConfiguringItem(item))}
-              className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all text-left flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">
-                  {CATEGORIES.find(c => c.id === item.category)?.label}
-                </span>
-                <h3 className="font-bold text-slate-800 mt-2 text-sm sm:text-base">{item.name}</h3>
-              </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600">
-                <span>
-                  {item.prices.STD ? `฿${item.prices.STD}` : `M ฿${item.prices.M} / L ฿${item.prices.L}`}
-                </span>
-                <span className="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
-                  <Plus className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {filteredMenu.map((item) => {
+            const firstPrice = Object.values(item.prices)[0] ?? 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => (item.isDrink ? handleQuickAddDrink(item) : setConfiguringItem(item))}
+                className="text-left bg-white hover:border-amber-400 border border-slate-200 rounded-2xl p-3.5 transition flex flex-col justify-between"
+              >
+                <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                <span className="text-xs text-amber-600 font-bold mt-2">เริ่มต้น {firstPrice} บาท</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="lg:col-span-5 xl:col-span-4">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sticky top-20 space-y-3.5">
-          {editingOrder && (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between">
-              <div className="text-xs font-bold text-amber-800">
-                กำลังแก้ไขบิล: {editingOrder.billNumber || editingOrder.id}
-              </div>
-              <button
-                onClick={() => { onCancelEdit(); setCart([]); }}
-                className="text-xs font-bold text-red-600 hover:underline flex items-center gap-1"
-              >
-                <X className="w-3.5 h-3.5" /> ยกเลิก
-              </button>
-            </div>
-          )}
+      <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 space-y-4 h-fit">
+        <h2 className="text-base font-bold">รายการในบิล ({cart.length})</h2>
 
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <div>
-              <h2 className="font-bold text-base text-slate-800 flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-orange-600" />
-                {editingOrder ? 'แก้ไขบิล' : 'บันทึกบิล'}
-              </h2>
-              <p className="text-[11px] font-mono text-slate-500 mt-0.5">
-                เลขที่บิล: <span className="font-bold text-slate-700">{liveBillNumber}</span>
-              </p>
-            </div>
-            <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberDate}
-                onChange={(e) => setRememberDate(e.target.checked)}
-                className="rounded text-orange-600"
-              />
-              จำวันที่ล่าสุด
-            </label>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <select
-              value={dayOfWeek}
-              onChange={(e) => setDayOfWeek(e.target.value)}
-              className="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
-            >
-              {DAYS_OF_WEEK.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
-            <input
-              type="text"
-              placeholder="วว/ดด/ปปปป"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
-            />
-            <input
-              type="text"
-              placeholder="HH:MM"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              className="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
-            {[
-              { id: 'Walk-in', label: 'Walk-in', icon: Store },
-              { id: 'ShopeeFood', label: 'Shopee (sp)', icon: Smartphone },
-              { id: 'โทรศัพท์สั่ง', label: 'โทรสั่ง', icon: Phone }
-            ].map(ch => {
-              const Icon = ch.icon;
-              return (
-                <button
-                  key={ch.id}
-                  onClick={() => setChannel(ch.id)}
-                  className={`py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all ${
-                    channel === ch.id ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {ch.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {channel === 'Walk-in' ? (
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                placeholder="เลขโต๊ะ (เช่น 1, 2)"
-                value={tableNumber}
-                onChange={(e) => setTableNumber(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              />
-              <input
-                type="text"
-                placeholder="ชื่อลูกค้า"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              />
-            </div>
-          ) : channel === 'โทรศัพท์สั่ง' ? (
-            <input
-              type="text"
-              placeholder="ชื่อลูกค้า / เบอร์โทร"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-2 bg-orange-50/60 p-2.5 rounded-xl border border-orange-200">
-              <input
-                type="text"
-                placeholder="เลขออเดอร์ SP (4 หลัก)"
-                value={shopeeOrderId}
-                onChange={(e) => setShopeeOrderId(e.target.value)}
-                className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
-              />
-              <input
-                type="text"
-                placeholder="ชื่อลูกค้า"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
-              />
-            </div>
-          )}
-
-          <div className="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-            <span className="text-xs font-bold text-slate-600">ส่วนลดบิล (฿):</span>
-            <input
-              type="number"
-              placeholder="0"
-              value={appDiscount}
-              onChange={(e) => setAppDiscount(e.target.value)}
-              className="w-28 px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs text-right text-red-600 font-bold"
-            />
-          </div>
-
-          <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
-            {cart.length === 0 ? (
-              <p className="text-center text-xs text-slate-400 py-6">กดเลือกเมนูทางซ้ายเพื่อเพิ่มรายการ</p>
-            ) : (
-              cart.map(item => (
-                <div key={item.id} className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-800 truncate">
-                      {item.name} ({item.size})
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {item.packaging} • ฿{item.price}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button onClick={() => updateCartQty(item.id, -1)} className="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600">
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
-                    <button onClick={() => updateCartQty(item.id, 1)} className="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600">
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
+        {cart.length === 0 ? (
+          <p className="text-xs text-slate-400 py-6 text-center">ยังไม่มีรายการอาหารในบิล</p>
+        ) : (
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+            {cart.map((item) => (
+              <div key={item.id} className="flex items-center justify-between gap-2 bg-slate-50 rounded-xl p-2.5 text-xs">
+                <div>
+                  <p className="font-semibold text-slate-800">{item.name}</p>
+                  <p className="text-slate-500">ไซส์ {item.size} • {item.packaging} • {item.price}฿</p>
                 </div>
-              ))
-            )}
-          </div>
-
-          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">การชำระเงิน (แยกจ่ายได้)</span>
-              <span className="text-[11px] font-bold text-emerald-600">รับแล้ว ฿{totalPaid.toLocaleString()}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {[
-                { key: 'cash' as const, label: 'a. เงินสด', val: payCash, set: setPayCash },
-                { key: 'thaiplus' as const, label: 'c. ThaiPlus', val: payThaiPlus, set: setPayThaiPlus },
-                { key: 'omsin' as const, label: 'b. ออมสิน', val: payOmsin, set: setPayOmsin },
-                { key: 'kbank' as const, label: 'b. KBank', val: payKBank, set: setPayKBank },
-                { key: 'shopee' as const, label: 'b. ShopeePay', val: payShopee, set: setPayShopee }
-              ].map(p => (
-                <div key={p.key} className="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-200">
-                  <button
-                    type="button"
-                    onClick={() => handleFillFullPayment(p.key)}
-                    className="text-[10px] font-bold text-blue-600 hover:underline whitespace-nowrap"
-                    title="กดเพื่อใส่ยอดเต็ม"
-                  >
-                    {p.label}
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => updateCartQty(item.id, -1)} className="w-6 h-6 rounded-lg bg-white border flex items-center justify-center">
+                    <Minus className="w-3 h-3" />
                   </button>
-                  <input
-                    type="number"
-                    placeholder="0"
-                    value={p.val}
-                    onChange={(e) => p.set(e.target.value)}
-                    className="w-full text-right text-xs font-bold focus:outline-none"
-                  />
+                  <span className="font-bold w-5 text-center">{item.quantity}</span>
+                  <button type="button" onClick={() => updateCartQty(item.id, 1)} className="w-6 h-6 rounded-lg bg-white border flex items-center justify-center">
+                    <Plus className="w-3 h-3" />
+                  </button>
+                  <button type="button" onClick={() => setCart(prev => prev.filter(x => x.id !== item.id))} className="text-rose-500 ml-1">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              ))}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <input type="number" value={appDiscount} onChange={(e) => setAppDiscount(e.target.value)} placeholder="ส่วนลดบิล (บาท)" className="rounded-xl border border-slate-300 px-2.5 py-2" />
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
+        </div>
+
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-slate-600">การชำระเงิน</span>
+            <div className="flex flex-wrap gap-1">
+              <button type="button" onClick={() => handleFillFullPayment('cash')} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">เงินสดเต็ม</button>
+              <button type="button" onClick={() => handleFillFullPayment('kbank')} className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">โอนเต็ม</button>
+              <button type="button" onClick={() => handleFillFullPayment('shopee')} className="px-2 py-0.5 rounded bg-orange-50 text-orange-700 font-medium">Shopeeเต็ม</button>
             </div>
           </div>
-
-          <input
-            type="text"
-            placeholder="หมายเหตุ (เช่น ไม่ผัก, แยกน้ำ)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-          />
-
-          <div className="border-t border-slate-200 pt-3 space-y-2">
-            {discountNum > 0 && (
-              <div className="flex justify-between items-center text-xs text-red-600 font-medium">
-                <span>ส่วนลดบิล</span>
-                <span>-฿{discountNum.toLocaleString()}</span>
-              </div>
-            )}
-            <div className="flex justify-between items-center">
-              <span className="font-bold text-slate-700">ยอดสุทธิ</span>
-              <span className="text-2xl font-extrabold text-orange-600">฿{totalAmount.toLocaleString()}</span>
-            </div>
-
-            <button
-              onClick={handleCheckout}
-              disabled={cart.length === 0 || isSaving}
-              className="w-full py-3 bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
-            >
-              {isSaving ? <RefreshCw className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-              {editingOrder ? `บันทึกการแก้ไข (฿${totalAmount.toLocaleString()})` : `บันทึกบิล (฿${totalAmount.toLocaleString()})`}
-            </button>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <input type="number" value={payCash} onChange={(e) => setPayCash(e.target.value)} placeholder="เงินสด" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+            <input type="number" value={payKBank} onChange={(e) => setPayKBank(e.target.value)} placeholder="โอน KBank" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+            <input type="number" value={payOmsin} onChange={(e) => setPayOmsin(e.target.value)} placeholder="โอนออมสิน" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+            <input type="number" value={payThaiPlus} onChange={(e) => setPayThaiPlus(e.target.value)} placeholder="ThaiPlus" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+            <input type="number" value={payShopee} onChange={(e) => setPayShopee(e.target.value)} placeholder="ShopeeFood" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
           </div>
         </div>
+
+        <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
+          <span className="text-sm font-semibold">ยอดสุทธิ</span>
+          <span className="text-xl font-bold text-amber-600">{totalAmount.toLocaleString()} บาท</span>
+        </div>
+
+        <button
+          type="button"
+          disabled={cart.length === 0 || isSaving}
+          onClick={handleCheckout}
+          className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
+        >
+          {isSaving ? 'กำลังบันทึก...' : editingOrder ? 'บันทึกการแก้ไขบิล' : 'บันทึกบิล'}
+        </button>
       </div>
 
       {configuringItem && (
@@ -1299,7 +1141,7 @@ function ItemConfigModal({
   onConfirm: (itemData: Omit<CartItem, 'id'>) => void;
 }) {
   const [dineType, setDineType] = useState<'ทานที่ร้าน' | 'กลับบ้าน'>('ทานที่ร้าน');
-  const [bagType, setBagType] = useState<'ถุง/ห่อกระดาษ' | 'กล่อง PP'>('ถุง/ห่อกระดาษ');
+  const [bagType, setBagType] = useState<BagTypeOption>('ถุง/ห่อกระดาษ');
   const sizeKeys = Object.keys(item.prices);
   const [size, setSize] = useState<string>(sizeKeys[0]);
   const [isKhaoMan, setIsKhaoMan] = useState<boolean>(false);
@@ -1320,6 +1162,10 @@ function ItemConfigModal({
   const toppingExtra = selectedToppings.reduce((s, t) => s + Number(t.price || 0), 0);
   const finalPrice = basePrice + khaoManExtra + boxExtra + toppingExtra;
 
+  const bagOptions: BagTypeOption[] = item.noBoxTakeaway
+    ? ['ถุง/ห่อกระดาษ']
+    : ['ถุง/ห่อกระดาษ', 'กล่อง PP'];
+
   const handleConfirm = () => {
     const parts = [item.name];
     if (item.canChangeToKhaoMan && isKhaoMan) parts.push('(ข้าวมัน)');
@@ -1339,118 +1185,99 @@ function ItemConfigModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="font-extrabold text-lg text-slate-800">{item.name}</h3>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-700">
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-base">{item.name}</h3>
+          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">1. รูปแบบการรับ</p>
-          <div className="grid grid-cols-2 gap-2">
-            {(['ทานที่ร้าน', 'กลับบ้าน'] as const).map(dt => (
-              <button
-                key={dt}
-                onClick={() => setDineType(dt)}
-                className={`py-2 rounded-xl text-xs font-bold border ${
-                  dineType === dt ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-600 border-slate-200'
-                }`}
-              >
-                {dt}
-              </button>
-            ))}
-          </div>
-
-          {dineType === 'กลับบ้าน' && (
-            <div className={`grid ${item.noBoxTakeaway ? 'grid-cols-1' : 'grid-cols-2'} gap-2 pt-1`}>
-              {((item.noBoxTakeaway ? ['ถุง/ห่อกระดาษ'] : ['ถุง/ห่อกระดาษ', 'กล่อง PP']) as const).map(bt => (
-                <button
-                  key={bt}
-                  onClick={() => setBagType(bt)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    bagType === bt
-                      ? bt === 'กล่อง PP' ? 'bg-purple-600 text-white border-purple-600' : 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-slate-600 border-slate-200'
-                  }`}
-                >
-                  {bt === 'กล่อง PP' ? 'กล่อง PP (+5฿)' : 'ถุง / ห่อกระดาษ (ฟรี)'}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="flex gap-2">
+          {sizeKeys.map((sz) => (
+            <button
+              key={sz}
+              type="button"
+              onClick={() => setSize(sz)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+                size === sz ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-200'
+              }`}
+            >
+              {sz} ({item.prices[sz]}฿)
+            </button>
+          ))}
         </div>
 
-        {sizeKeys.length > 1 && (
-          <div className="space-y-2">
-            <p className="text-xs font-bold text-slate-600">2. เลือกไซส์</p>
-            <div className="grid grid-cols-2 gap-2">
-              {sizeKeys.map(sk => (
-                <button
-                  key={sk}
-                  onClick={() => setSize(sk)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    size === sk ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-600 border-slate-200'
-                  }`}
-                >
-                  {sk === 'M' ? 'M ธรรมดา' : 'L พิเศษ'} (฿{item.prices[sk]})
-                </button>
-              ))}
-            </div>
+        <div className="flex gap-2">
+          {(['ทานที่ร้าน', 'กลับบ้าน'] as const).map((dt) => (
+            <button
+              key={dt}
+              type="button"
+              onClick={() => setDineType(dt)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+                dineType === dt ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
+              }`}
+            >
+              {dt}
+            </button>
+          ))}
+        </div>
+
+        {dineType === 'กลับบ้าน' && (
+          <div className="flex gap-2">
+            {bagOptions.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setBagType(opt)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium border ${
+                  bagType === opt ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                {opt} {opt === 'กล่อง PP' ? '(+5฿)' : ''}
+              </button>
+            ))}
           </div>
         )}
 
         {item.canChangeToKhaoMan && (
-          <div className="space-y-2">
-            <p className="text-xs font-bold text-slate-600">3. ประเภทข้าว</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => setIsKhaoMan(false)}
-                className={`py-2 rounded-xl text-xs font-bold border ${!isKhaoMan ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-600 border-slate-200'}`}
-              >
-                ข้าวเปล่า (ปกติ)
-              </button>
-              <button
-                onClick={() => setIsKhaoMan(true)}
-                className={`py-2 rounded-xl text-xs font-bold border ${isKhaoMan ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-200'}`}
-              >
-                เปลี่ยนเป็นข้าวมัน (+5฿)
-              </button>
-            </div>
-          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={isKhaoMan} onChange={(e) => setIsKhaoMan(e.target.checked)} />
+            เปลี่ยนเป็นข้าวมัน (+5฿)
+          </label>
         )}
 
         {item.hasSoupOption && (
-          <div className="space-y-2">
-            <p className="text-xs font-bold text-slate-600">3. น้ำ / แห้ง</p>
-            <div className="grid grid-cols-2 gap-2">
-              {(['น้ำ', 'แห้ง'] as const).map(st => (
-                <button
-                  key={st}
-                  onClick={() => setSoupType(st)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${soupType === st ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-600 border-slate-200'}`}
-                >
-                  สุกี้{st}
-                </button>
-              ))}
-            </div>
+          <div className="flex gap-2">
+            {(['น้ำ', 'แห้ง'] as const).map((sp) => (
+              <button
+                key={sp}
+                type="button"
+                onClick={() => setSoupType(sp)}
+                className={`px-3 py-1 rounded-lg text-xs border ${
+                  soupType === sp ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                {sp}
+              </button>
+            ))}
           </div>
         )}
 
         {availableToppings.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-xs font-bold text-slate-600">4. Topping เพิ่มเติม</p>
-            <div className="grid grid-cols-2 gap-1.5">
-              {availableToppings.map(t => {
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-slate-600">ท็อปปิ้งเพิ่มเติม</p>
+            <div className="flex flex-wrap gap-1.5">
+              {availableToppings.map((t) => {
                 const active = selectedToppings.some(x => x.id === t.id);
                 return (
                   <button
                     key={t.id}
+                    type="button"
                     onClick={() => toggleTopping(t)}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold border text-left ${
-                      active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200'
+                    className={`px-2.5 py-1 rounded-lg text-xs border ${
+                      active ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
                     {t.name} (+{t.price}฿)
@@ -1462,10 +1289,11 @@ function ItemConfigModal({
         )}
 
         <button
+          type="button"
           onClick={handleConfirm}
-          className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl shadow-md"
+          className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm"
         >
-          เพิ่มลงบิล (฿{finalPrice})
+          เพิ่มลงบิล ({finalPrice} บาท)
         </button>
       </div>
     </div>
@@ -1488,7 +1316,6 @@ function AnalyticsDashboard({
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [hourlyMetric, setHourlyMetric] = useState<'all' | 'shopee' | 'transfer'>('all');
 
-  const [showBillSearchModal, setShowBillSearchModal] = useState<boolean>(false);
   const [billFilterDate, setBillFilterDate] = useState<string>('');
   const [billFilterStartHour, setBillFilterStartHour] = useState<string>('00');
   const [billFilterEndHour, setBillFilterEndHour] = useState<string>('23');
@@ -1515,30 +1342,6 @@ function AnalyticsDashboard({
       return true;
     });
   }, [orders, timeframe, selectedDate]);
-
-  const comparisonStats = useMemo(() => {
-    const refDate = new Date(selectedDate);
-    refDate.setHours(0, 0, 0, 0);
-
-    const sumByDate = (targetDate: Date) => {
-      return orders.reduce((sum, o) => {
-        const d = parseOrderDate(o.date);
-        d.setHours(0, 0, 0, 0);
-        return d.getTime() === targetDate.getTime() ? sum + Number(o.totalAmount || 0) : sum;
-      }, 0);
-    };
-
-    const yesterday = new Date(refDate); yesterday.setDate(refDate.getDate() - 1);
-    const lastWeek = new Date(refDate); lastWeek.setDate(refDate.getDate() - 7);
-    const lastMonth = new Date(refDate); lastMonth.setMonth(refDate.getMonth() - 1);
-
-    return {
-      todayTotal: sumByDate(refDate),
-      yestTotal: sumByDate(yesterday),
-      weekTotal: sumByDate(lastWeek),
-      monthTotal: sumByDate(lastMonth)
-    };
-  }, [orders, selectedDate]);
 
   const stats = useMemo(() => {
     const totalSales = timeframeOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
@@ -1603,16 +1406,9 @@ function AnalyticsDashboard({
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
 
-    const topRevenueItems = Object.entries(itemRevenue)
-      .map(([name, revenue]) => ({ name, revenue }))
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 6);
-
     const hourlyData = Object.entries(hourlySales)
       .map(([time, sales]) => ({ time, sales }))
       .sort((a, b) => a.time.localeCompare(b.time));
-
-    const peakHourObj = [...hourlyData].sort((a, b) => b.sales - a.sales)[0] || { time: '-', sales: 0 };
 
     const dayOfWeekData = DAYS_OF_WEEK.map(day => ({
       day,
@@ -1621,16 +1417,15 @@ function AnalyticsDashboard({
     }));
 
     const paymentData = [
-      { name: 'a. เงินสด', value: cashTotal, color: '#10b981' },
-      { name: 'b. เงินโอน', value: transferTotal, color: '#3b82f6' },
-      { name: 'c. ThaiPlus', value: thaiPlusTotal, color: '#6366f1' }
+      { name: 'เงินสด', value: cashTotal, color: '#10b981' },
+      { name: 'เงินโอน', value: transferTotal, color: '#3b82f6' },
+      { name: 'ThaiPlus', value: thaiPlusTotal, color: '#6366f1' }
     ].filter(d => d.value > 0);
 
     return {
       totalSales, totalOrders, avgOrder, totalDiscount,
       dineInDishes, takeAwayWrapDishes, ppBoxDishes,
-      topItems, topRevenueItems, hourlyData, peakHourObj,
-      dayOfWeekData, paymentData
+      topItems, hourlyData, dayOfWeekData, paymentData
     };
   }, [timeframeOrders, hourlyMetric]);
 
@@ -1639,15 +1434,12 @@ function AnalyticsDashboard({
     const [cmpY, cmpM] = compareMonth.split('-').map(Number);
 
     const weeks = [
-      { name: 'สัปดาห์ 1 (1-7)', current: 0, compare: 0 },
-      { name: 'สัปดาห์ 2 (8-14)', current: 0, compare: 0 },
-      { name: 'สัปดาห์ 3 (15-21)', current: 0, compare: 0 },
-      { name: 'สัปดาห์ 4 (22-28)', current: 0, compare: 0 },
-      { name: 'สัปดาห์ 5 (29-31)', current: 0, compare: 0 }
+      { name: 'สัปดาห์ 1', current: 0, compare: 0 },
+      { name: 'สัปดาห์ 2', current: 0, compare: 0 },
+      { name: 'สัปดาห์ 3', current: 0, compare: 0 },
+      { name: 'สัปดาห์ 4', current: 0, compare: 0 },
+      { name: 'สัปดาห์ 5', current: 0, compare: 0 }
     ];
-
-    let curTotal = 0;
-    let cmpTotal = 0;
 
     orders.forEach(o => {
       const d = parseOrderDate(o.date);
@@ -1657,17 +1449,11 @@ function AnalyticsDashboard({
       const weekIdx = Math.min(4, Math.floor((day - 1) / 7));
       const amt = Number(o.totalAmount || 0);
 
-      if (y === curY && m === curM) {
-        weeks[weekIdx].current += amt;
-        curTotal += amt;
-      }
-      if (y === cmpY && m === cmpM) {
-        weeks[weekIdx].compare += amt;
-        cmpTotal += amt;
-      }
+      if (y === curY && m === curM) weeks[weekIdx].current += amt;
+      if (y === cmpY && m === cmpM) weeks[weekIdx].compare += amt;
     });
 
-    return { weeks, curTotal, cmpTotal };
+    return weeks;
   }, [orders, currentMonthStr, compareMonth]);
 
   const filteredOrders = useMemo(() => {
@@ -1710,7 +1496,7 @@ function AnalyticsDashboard({
   const exportToCSV = () => {
     const headers = [
       'เลขที่บิล', 'วัน', 'วันที่', 'เวลา', 'ช่องทาง', 'โต๊ะ/ลูกค้า', 'เลขออเดอร์ SP',
-      'รายการอาหาร', 'ส่วนลดบิล', 'ยอดสุทธิ(บาท)', 'เงินสด(a)', 'เงินโอน(b)', 'ThaiPlus(c)', 'หมายเหตุ'
+      'รายการอาหาร', 'ส่วนลดบิล', 'ยอดสุทธิ(บาท)', 'เงินสด', 'เงินโอน', 'ThaiPlus', 'หมายเหตุ'
     ];
     const rows = orders.map(o => [
       o.billNumber || '',
@@ -1741,185 +1527,99 @@ function AnalyticsDashboard({
   return (
     <div className="space-y-5">
       {isMock && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-xs font-semibold">
-          กำลังแสดงข้อมูลตัวอย่าง (เมื่อคุณบันทึกบิลจริงในหน้าคีย์ออเดอร์ ข้อมูลตัวอย่างจะถูกแทนที่ทันที)
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-xs">
+          กำลังแสดงข้อมูลตัวอย่าง (Mock Data) เนื่องจากยังไม่มีบิลจริงในฐานข้อมูล
         </div>
       )}
 
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-orange-600" />
-          <span className="text-sm font-bold text-slate-700">เลือกวันที่ดูย้อนหลัง:</span>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(['all', 'day', 'week', 'month'] as const).map((tf) => (
+            <button
+              key={tf}
+              type="button"
+              onClick={() => setTimeframe(tf)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                timeframe === tf ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              {tf === 'all' ? 'ทั้งหมด' : tf === 'day' ? 'รายวัน' : tf === 'week' ? '7 วัน' : 'รายเดือน'}
+            </button>
+          ))}
           <input
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700"
+            className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs"
           />
         </div>
-        <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
-          {[
-            { id: 'all' as const, label: 'ทั้งหมด' },
-            { id: 'day' as const, label: 'ประจำวัน' },
-            { id: 'week' as const, label: 'ประจำสัปดาห์' },
-            { id: 'month' as const, label: 'ประจำเดือน' }
-          ].map(tf => (
-            <button
-              key={tf.id}
-              onClick={() => setTimeframe(tf.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                timeframe === tf.id ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-800'
-              }`}
+
+        <button
+          type="button"
+          onClick={exportToCSV}
+          className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5"
+        >
+          <FileSpreadsheet className="w-4 h-4" />
+          Export CSV
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <p className="text-xs text-slate-500">ยอดขายรวม</p>
+          <p className="text-xl font-bold text-slate-900 mt-1">{stats.totalSales.toLocaleString()} ฿</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <p className="text-xs text-slate-500">จำนวนบิล</p>
+          <p className="text-xl font-bold text-slate-900 mt-1">{stats.totalOrders.toLocaleString()}</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <p className="text-xs text-slate-500">เฉลี่ยต่อบิล</p>
+          <p className="text-xl font-bold text-slate-900 mt-1">{stats.avgOrder.toLocaleString()} ฿</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <p className="text-xs text-slate-500">ทานที่ร้าน / ห่อ / กล่อง PP</p>
+          <p className="text-sm font-bold text-slate-800 mt-1.5">
+            {stats.dineInDishes} / {stats.takeAwayWrapDishes} / {stats.ppBoxDishes}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold">ยอดขายรายชั่วโมง</h3>
+            <select
+              value={hourlyMetric}
+              onChange={(e) => setHourlyMetric(e.target.value as 'all' | 'shopee' | 'transfer')}
+              className="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white"
             >
-              {tf.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">ยอดขายสุทธิรวม</p>
-          <p className="text-2xl font-extrabold text-orange-600 mt-1">฿{stats.totalSales.toLocaleString()}</p>
-          <p className="text-[11px] text-slate-400 mt-1">ส่วนลดรวม: ฿{stats.totalDiscount.toLocaleString()}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">จำนวนออเดอร์ / AOV</p>
-          <p className="text-2xl font-extrabold text-slate-800 mt-1">{stats.totalOrders} บิล</p>
-          <p className="text-[11px] text-emerald-600 font-semibold mt-1">AOV เฉลี่ย ฿{stats.avgOrder}/บิล</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-red-500" /> ช่วงเวลาขายดี (Peak)
-          </p>
-          <p className="text-2xl font-extrabold text-red-600 mt-1">{stats.peakHourObj.time}</p>
-          <p className="text-[11px] text-slate-400 mt-1">ยอดขาย ฿{stats.peakHourObj.sales.toLocaleString()}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">ทานร้าน / ห่อ / กล่อง PP</p>
-          <p className="text-lg font-extrabold text-purple-600 mt-1">
-            {stats.dineInDishes} / {stats.takeAwayWrapDishes} / {stats.ppBoxDishes} <span className="text-xs font-normal text-slate-500">จาน</span>
-          </p>
-          <p className="text-[11px] text-slate-400 mt-1">รายได้กล่อง PP: ฿{(stats.ppBoxDishes * 5).toLocaleString()}</p>
-        </div>
-      </div>
-
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-emerald-600" />
-          เปรียบเทียบยอดขายวันที่เลือก ({selectedDate})
-        </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-orange-50 p-3 rounded-xl border border-orange-100">
-            <p className="text-xs text-slate-500">วันที่เลือก</p>
-            <p className="text-lg font-extrabold text-orange-600">฿{comparisonStats.todayTotal.toLocaleString()}</p>
+              <option value="all">ทุกช่องทาง</option>
+              <option value="shopee">ShopeeFood</option>
+              <option value="transfer">เงินโอน</option>
+            </select>
           </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <p className="text-xs text-slate-500">เทียบเมื่อวาน</p>
-            <p className="text-lg font-extrabold text-slate-700">฿{comparisonStats.yestTotal.toLocaleString()}</p>
-          </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <p className="text-xs text-slate-500">เทียบสัปดาห์ก่อน</p>
-            <p className="text-lg font-extrabold text-slate-700">฿{comparisonStats.weekTotal.toLocaleString()}</p>
-          </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <p className="text-xs text-slate-500">เทียบเดือนก่อน</p>
-            <p className="text-lg font-extrabold text-slate-700">฿{comparisonStats.monthTotal.toLocaleString()}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 className="font-bold text-slate-800">เปรียบเทียบยอดขายรายเดือน (เดือนปัจจุบัน vs เดือนที่เลือก)</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                เดือนปัจจุบัน ({currentMonthStr}): <span className="font-bold text-orange-600">฿{monthComparisonData.curTotal.toLocaleString()}</span>
-                {' '} | เดือนที่เลือก ({compareMonth}): <span className="font-bold text-blue-600">฿{monthComparisonData.cmpTotal.toLocaleString()}</span>
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-600">เทียบกับเดือน:</span>
-              <input
-                type="month"
-                value={compareMonth}
-                onChange={(e) => setCompareMonth(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
-              />
-            </div>
-          </div>
-          <div className="h-64">
+          <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthComparisonData.weeks}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+              <BarChart data={stats.hourlyData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="time" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Legend />
-                <Bar dataKey="current" name={`เดือนปัจจุบัน (${currentMonthStr})`} fill="#ea580c" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="compare" name={`เดือนที่เลือก (${compareMonth})`} fill="#3b82f6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="sales" fill="#f59e0b" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="font-bold text-slate-800 mb-4">เมนูขายดี (ตามจำนวนที่สั่ง)</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.topItems} layout="vertical" margin={{ left: 20, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={110} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" name="จำนวน" fill="#ea580c" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="font-bold text-slate-800 mb-4">เมนูยอดขายสูงสุด (ตามยอดเงิน ฿)</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.topRevenueItems} layout="vertical" margin={{ left: 20, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={110} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="revenue" name="ยอดเงิน (฿)" fill="#10b981" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="font-bold text-slate-800 mb-4">ยอดขาย &amp; จำนวนเสิร์ฟ (อาทิตย์ - เสาร์)</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.dayOfWeekData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 12 }} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Legend />
-                <Bar yAxisId="left" dataKey="sales" name="ยอดขาย (฿)" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-                <Bar yAxisId="right" dataKey="servings" name="จำนวนเสิร์ฟ (จาน)" fill="#6366f1" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="font-bold text-slate-800 mb-4">สัดส่วนช่องทางชำระเงิน (a / b / c)</h3>
-          <div className="h-64">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+          <h3 className="text-sm font-bold">สัดส่วนการชำระเงิน</h3>
+          <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={stats.paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                  {stats.paymentData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.color} />
+                <Pie data={stats.paymentData} dataKey="value" nameKey="name" outerRadius={80} label>
+                  {stats.paymentData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -1928,151 +1628,49 @@ function AnalyticsDashboard({
             </ResponsiveContainer>
           </div>
         </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h3 className="font-bold text-slate-800">ยอดขายตามช่วงเวลา (Peak Hours)</h3>
-            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
-              {[
-                { id: 'all' as const, label: 'ยอดเงินทั้งหมด' },
-                { id: 'shopee' as const, label: 'ยอด ShopeeFood' },
-                { id: 'transfer' as const, label: 'ยอดเงินโอน' }
-              ].map(m => (
-                <button
-                  key={m.id}
-                  onClick={() => setHourlyMetric(m.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    hourlyMetric === m.id ? 'bg-white text-red-600 shadow-sm' : 'text-slate-600'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.hourlyData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="time" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="sales" name="ยอดขาย (฿)" fill="#dc2626" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="font-bold text-slate-800">ประวัติบิลทั้งหมด ({filteredOrders.length})</h3>
-            {(billFilterDate || billFilterStartHour !== '00' || billFilterEndHour !== '23') && (
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-[11px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-lg font-semibold">
-                  กรอง: {billFilterDate || 'ทุกวัน'} ({billFilterStartHour}:00 - {billFilterEndHour}:59)
-                </span>
-                <button
-                  onClick={() => {
-                    setBillFilterDate('');
-                    setBillFilterStartHour('00');
-                    setBillFilterEndHour('23');
-                  }}
-                  className="text-[11px] text-red-600 font-bold hover:underline"
-                >
-                  ล้างตัวกรอง
-                </button>
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                placeholder="ค้นหาเลขที่บิล, โต๊ะ, เมนู..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs w-48 sm:w-56"
-              />
-            </div>
-            <button
-              onClick={() => setShowBillSearchModal(true)}
-              className="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 rounded-xl text-xs font-bold flex items-center gap-1.5"
-            >
-              <Calendar className="w-4 h-4" />
-              ค้นหาตามปฏิทิน/เวลา
-            </button>
-            <button
-              onClick={exportToCSV}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              Export CSV
-            </button>
-          </div>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold">รายการบิล ({filteredOrders.length})</h3>
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="ค้นหาเลขบิล / โต๊ะ / เมนู..."
+            className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-60"
+          />
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                <th className="py-3 px-4">เลขที่บิล / เวลา</th>
-                <th className="py-3 px-4">ช่องทาง / ลูกค้า</th>
-                <th className="py-3 px-4">รายการ</th>
-                <th className="py-3 px-4">การชำระเงิน</th>
-                <th className="py-3 px-4 text-right">ยอดสุทธิ</th>
-                <th className="py-3 px-4 text-center">จัดการ</th>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-2 pr-3">เลขบิล</th>
+                <th className="py-2 pr-3">วัน/เวลา</th>
+                <th className="py-2 pr-3">ช่องทาง / ลูกค้า</th>
+                <th className="py-2 pr-3">รายการ</th>
+                <th className="py-2 pr-3 text-right">ยอดสุทธิ</th>
+                <th className="py-2 text-right">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
-              {filteredOrders.map(order => (
-                <tr key={order.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="py-3 px-4 whitespace-nowrap">
-                    {order.billNumber && <div className="text-[11px] font-mono font-bold text-orange-600">{order.billNumber}</div>}
-                    <div className="font-semibold text-slate-800">{order.dayOfWeek || ''} {order.time}</div>
-                    <div className="text-xs text-slate-400">{order.date}</div>
-                    {order.recordedBy && <div className="text-[10px] text-slate-400">โดย: {order.recordedBy}</div>}
+            <tbody className="divide-y divide-slate-100">
+              {filteredOrders.map((o) => (
+                <tr key={o.id}>
+                  <td className="py-2 pr-3 font-mono font-semibold">{o.billNumber || o.id}</td>
+                  <td className="py-2 pr-3">{o.date} {o.time}</td>
+                  <td className="py-2 pr-3">{o.channel} • {o.tableOrCustomer}</td>
+                  <td className="py-2 pr-3 max-w-xs truncate">
+                    {(o.items || []).map(i => `${i.name} x${i.quantity}`).join(', ')}
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      {order.channel}
-                    </span>
-                    <div className="font-semibold text-slate-800 text-xs mt-1">{order.tableOrCustomer}</div>
-                  </td>
-                  <td className="py-3 px-4 text-xs text-slate-600">
-                    {(order.items || []).map((it, idx) => (
-                      <div key={idx}>
-                        • {it.name} ({it.size}) [{it.packaging}] x{it.quantity}
-                      </div>
-                    ))}
-                  </td>
-                  <td className="py-3 px-4 text-xs text-slate-600">
-                    {(order.payments?.cash || 0) > 0 && <div>เงินสด: ฿{order.payments?.cash}</div>}
-                    {(order.payments?.transfer || 0) > 0 && <div>โอน: ฿{order.payments?.transfer}</div>}
-                    {(order.payments?.thaiplus || 0) > 0 && <div>ThaiPlus: ฿{order.payments?.thaiplus}</div>}
-                  </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-800">
-                    ฿{(order.totalAmount || 0).toLocaleString()}
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <button
-                        onClick={() => onEditOrder(order)}
-                        className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-                        title="แก้ไขบิล"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => onDeleteOrder(order.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                        title="ลบออเดอร์"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                  <td className="py-2 pr-3 text-right font-bold text-amber-600">{Number(o.totalAmount || 0).toLocaleString()}฿</td>
+                  <td className="py-2 text-right space-x-1">
+                    <button type="button" onClick={() => onEditOrder(o)} className="px-2 py-1 rounded bg-slate-100 text-slate-700">
+                      แก้ไข
+                    </button>
+                    <button type="button" onClick={() => onDeleteOrder(o.id)} className="px-2 py-1 rounded bg-rose-50 text-rose-600">
+                      ลบ
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -2080,81 +1678,6 @@ function AnalyticsDashboard({
           </table>
         </div>
       </div>
-
-      {showBillSearchModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-base text-slate-800 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-orange-600" />
-                ค้นหาบิลตามปฏิทิน &amp; ช่วงเวลา
-              </h3>
-              <button onClick={() => setShowBillSearchModal(false)} className="p-1 text-slate-400 hover:text-slate-700">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">เลือกวันที่ในปฏิทิน (เว้นว่าง = ทุกวัน)</label>
-                <input
-                  type="date"
-                  value={billFilterDate}
-                  onChange={(e) => setBillFilterDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">ตั้งแต่ชั่วโมงที่</label>
-                  <select
-                    value={billFilterStartHour}
-                    onChange={(e) => setBillFilterStartHour(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
-                  >
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                      <option key={h} value={h}>{h}:00</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">ถึงชั่วโมงที่</label>
-                  <select
-                    value={billFilterEndHour}
-                    onChange={(e) => setBillFilterEndHour(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
-                  >
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                      <option key={h} value={h}>{h}:59</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => {
-                  setBillFilterDate('');
-                  setBillFilterStartHour('00');
-                  setBillFilterEndHour('23');
-                  setShowBillSearchModal(false);
-                }}
-                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
-              >
-                ล้างค่า
-              </button>
-              <button
-                onClick={() => setShowBillSearchModal(false)}
-                className="flex-1 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl text-xs"
-              >
-                ค้นหาบิล
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
