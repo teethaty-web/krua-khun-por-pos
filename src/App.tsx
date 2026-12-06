@@ -1160,7 +1160,17 @@ function QuickPOSScreen({
             ))}
           </div>
         )}
-
+const enteredPaymentTotal = Math.round(
+  (
+    (Number(payCash) || 0) +
+    (Number(payKBank) || 0) +
+    (Number(payOmsin) || 0) +
+    (Number(payThaiPlus) || 0) +
+    (Number(payShopee) || 0)
+  ) * 100
+) / 100;
+const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
+const isPaymentExact = paymentDiff === 0;
         <div className="grid grid-cols-2 gap-2 text-xs">
           <input type="number" value={appDiscount} onChange={(e) => setAppDiscount(e.target.value)} placeholder="ส่วนลดบิล (บาท)" className="rounded-xl border border-slate-300 px-2.5 py-2" />
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
@@ -1184,14 +1194,27 @@ function QuickPOSScreen({
           </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
-          <span className="text-sm font-semibold">ยอดสุทธิ</span>
-          <span className="text-xl font-bold text-amber-600">{totalAmount.toLocaleString()} บาท</span>
-        </div>
+        <div className="border-t border-slate-200 pt-3 space-y-1">
+  <div className="flex items-center justify-between">
+    <span className="text-sm font-semibold">ยอดสุทธิ</span>
+    <span className="text-xl font-bold text-amber-600">{totalAmount.toLocaleString()} บาท</span>
+  </div>
+  <div className="flex items-center justify-between text-xs">
+    <span className="text-slate-500">ยอดที่กรอกรวม: {enteredPaymentTotal.toLocaleString()} บาท</span>
+    {paymentDiff > 0 ? (
+      <span className="font-semibold text-rose-600">ยังขาดอีก {paymentDiff.toLocaleString()} บาท</span>
+    ) : paymentDiff < 0 ? (
+      <span className="font-semibold text-rose-600">เกินไป {Math.abs(paymentDiff).toLocaleString()} บาท</span>
+    ) : (
+      <span className="font-semibold text-emerald-600">ยอดครบพอดี ✓</span>
+    )}
+  </div>
+</div>
+
 
         <button
           type="button"
-          disabled={cart.length === 0 || isSaving}
+          disabled={cart.length === 0 || isSaving || !isPaymentExact}
           onClick={handleCheckout}
           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
         >
