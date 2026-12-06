@@ -612,7 +612,7 @@ function LoginScreen({ staffList, onLogin }: { staffList: StaffUser[]; onLogin: 
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#006400' }}>
       <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center">
