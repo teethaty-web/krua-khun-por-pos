@@ -970,6 +970,15 @@ function QuickPOSScreen({
           shopee: shopeeVal
         }
       };
+      const targetBillNumber = String(orderPayload.billNumber || '').trim();
+      const isDuplicateBill = (orders || []).some(
+        (ord) => String(ord.billNumber || '').trim() === targetBillNumber
+      );
+      
+      if (isDuplicateBill) {
+        showToast('มีการคีย์ใบนี้แล้วนะ', 'error');
+        return;
+      }
 
       await onSaveOrder(orderPayload);
 
