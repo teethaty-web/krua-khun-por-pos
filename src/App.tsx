@@ -1367,6 +1367,7 @@ function AnalyticsDashboard({
   onEditOrder: (order: OrderRecord) => void;
 }) {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [selectedStaff, setSelectedStaff] = useState<string>('ALL');
   const [timeframe, setTimeframe] = useState<'all' | 'day' | 'week' | 'month'>('all');
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [hourlyMetric, setHourlyMetric] = useState<'all' | 'shopee' | 'transfer'>('all');
@@ -1374,6 +1375,26 @@ function AnalyticsDashboard({
   const [billFilterDate, setBillFilterDate] = useState<string>('');
   const [billFilterStartHour, setBillFilterStartHour] = useState<string>('00');
   const [billFilterEndHour, setBillFilterEndHour] = useState<string>('23');
+  const staffOptions = useMemo(() => {
+    const names = new Set<string>();
+  
+    // 1. ดึงจากผู้คีย์บิลในรายการ orders ทั้งหมด
+    (orders || []).forEach((o: any) => {
+      if (o.recordedBy && String(o.recordedBy).trim()) {
+        names.add(String(o.recordedBy).trim());
+      }
+    });
+  
+    // 2. ถ้าใน AnalyticsDashboard มีรับรายชื่อผู้ใช้/พนักงานเข้ามา (เช่น users) ให้ปลดคอมเมนต์และแก้ชื่อตัวแปรให้ตรงครับ
+    // (users || []).forEach((u: any) => {
+    //   const uName = u?.name || u?.username || u;
+    //   if (uName && String(uName).trim()) {
+    //     names.add(String(uName).trim());
+    //   }
+    // });
+  
+    return Array.from(names).sort((a, b) => a.localeCompare(b, 'th'));
+  }, [orders]);
 
   const currentMonthStr = useMemo(() => new Date().toISOString().slice(0, 7), []);
   const [compareMonth, setCompareMonth] = useState<string>(() => {
@@ -1524,6 +1545,10 @@ function AnalyticsDashboard({
             ((o as any).recordedBy || '').toLowerCase().includes(q);
         if (!matchText) return false;
       }
+      if (selectedStaff !== 'ALL') {
+        const staffName = String((o as any).recordedBy || '').trim();
+        if (staffName !== selectedStaff) return false;
+      }
 
       if (billFilterDate) {
         const oDate = parseOrderDate(o.date);
@@ -1547,7 +1572,7 @@ function AnalyticsDashboard({
 
       return true;
     });
-  }, [timeframeOrders, searchTerm, billFilterDate, billFilterStartHour, billFilterEndHour]);
+  }, [timeframeOrders, searchTerm, selectedStaff, billFilterDate, billFilterStartHour, billFilterEndHour]);
 
   const exportToCSV = () => {
     const headers = [
@@ -1689,13 +1714,29 @@ function AnalyticsDashboard({
       <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold">รายการบิล ({filteredOrders.length})</h3>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="ค้นหาเลขบิล / โต๊ะ / เมนู..."
-            className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-60"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+  <select
+    value={selectedStaff}
+    onChange={(e) => setSelectedStaff(e.target.value)}
+    aria-label="กรองตามผู้คีย์บิล"
+    className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none"
+  >
+    <option value="ALL">ผู้คีย์บิล: ทั้งหมด</option>
+    {staffOptions.map((name) => (
+      <option key={name} value={name}>
+        {name}
+      </option>
+    ))}
+  </select>
+
+  <input
+    type="text"
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    placeholder="ค้นหาเลขบิล / โต๊ะ / เมนู..."
+    className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs w-60"
+  />
+</div>
         </div>
 
         <div className="overflow-x-auto">
