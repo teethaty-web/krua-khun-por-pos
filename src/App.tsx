@@ -556,7 +556,8 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto p-3 sm:p-5">
         {activeTab === 'pos' && (
-          <QuickPOSScreen
+          <QuickPOSScreen orders={orders}
+          showToast={showToast}
             onSaveOrder={handleSaveOrderToDB}
             editingOrder={editingOrder}
             onCancelEdit={() => setEditingOrder(null)}
@@ -686,6 +687,16 @@ function StaffManagementScreen({
       showToast('กรุณากรอกชื่อและรหัส PIN 4 หลัก', 'error');
       return;
     }
+    const normalizedNewName = name.trim().toLowerCase();
+const isDuplicateStaff = staffList.some(
+  (staff) => (staff.name || '').trim().toLowerCase() === normalizedNewName
+);
+
+if (isDuplicateStaff) {
+  showToast('มีชื่อพนักงานนี้อยู่ในระบบแล้ว', 'error');
+  return;
+}
+
     if (!user || !firestoreDb) return;
     try {
       const id = `user-${Date.now()}`;
@@ -789,11 +800,15 @@ function StaffManagementScreen({
 function QuickPOSScreen({
   onSaveOrder,
   editingOrder,
-  onCancelEdit
+  onCancelEdit,
+  orders,
+  showToast
 }: {
   onSaveOrder: (orderData: Omit<OrderRecord, 'id'>) => Promise<boolean>;
   editingOrder: OrderRecord | null;
   onCancelEdit: () => void;
+  orders: OrderRecord[];
+  showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -913,6 +928,54 @@ function QuickPOSScreen({
     setPayKBank(target === 'kbank' ? String(totalAmount) : '');
     setPayShopee(target === 'shopee' ? String(totalAmount) : '');
   };
+  const enteredPaymentTotal = Math.round(
+    (
+      (Number(payCash) || 0) +
+      (Number(payKBank) || 0) +
+      (Number(payOmsin) || 0) +
+      (Number(payThaiPlus) || 0) +
+      (Number(payShopee) || 0)
+    ) * 100
+  ) / 100;
+  const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
+  const isPaymentExact = paymentDiff === 0; 
+  const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
+  const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง';
+
+  const hasTableOrCustomer =
+    String(tableNumber || '').trim().length > 0 ||
+    String(customerName || '').trim().length > 0;
+
+  useEffect(() => {
+    if (isShopeeChannel) {
+      setPayCash('');
+      setPayKBank('');
+      setPayOmsin('');
+    } else if (isWalkInOrPhone) {
+      setPayShopee('');
+    }
+  }, [isShopeeChannel, isWalkInOrPhone]);
+
+  const handleMoneyChange = (
+    rawValue: string,
+    setter: React.Dispatch<React.SetStateAction<string>>
+  ) => {
+    if (rawValue === '') {
+      setter('');
+      return;
+    }
+    const cleaned = rawValue.replace(/-/g, '');
+    const num = Number(cleaned);
+    if (!Number.isNaN(num) && num >= 0) {
+      setter(cleaned);
+    }
+  };
+
+  const preventMinusKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+    }
+  };
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
@@ -960,6 +1023,15 @@ function QuickPOSScreen({
           shopee: shopeeVal
         }
       };
+      const targetBillNumber = String(orderPayload.billNumber || '').trim();
+      const isDuplicateBill = (orders || []).some(
+        (ord) => String(ord.billNumber || '').trim() === targetBillNumber
+      );
+      
+      if (isDuplicateBill) {
+        showToast('มีการคีย์ใบนี้แล้วนะ', 'error');
+        return;
+      }
 
       await onSaveOrder(orderPayload);
 
@@ -1138,7 +1210,15 @@ function QuickPOSScreen({
         )}
 
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <input type="number" value={appDiscount} onChange={(e) => setAppDiscount(e.target.value)} placeholder="ส่วนลดบิล (บาท)" className="rounded-xl border border-slate-300 px-2.5 py-2" />
+        <input
+    type="number"
+    min="0"
+    onKeyDown={preventMinusKey}
+    value={appDiscount}
+    onChange={(e) => handleMoneyChange(e.target.value, setAppDiscount)}
+    placeholder="ส่วนลดบิล (บาท)"
+    className="rounded-xl border border-slate-300 px-2.5 py-2"
+  />
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
         </div>
 
@@ -1152,22 +1232,83 @@ function QuickPOSScreen({
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <input type="number" value={payCash} onChange={(e) => setPayCash(e.target.value)} placeholder="เงินสด" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payKBank} onChange={(e) => setPayKBank(e.target.value)} placeholder="โอน KBank" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payOmsin} onChange={(e) => setPayOmsin(e.target.value)} placeholder="โอนออมสิน" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payThaiPlus} onChange={(e) => setPayThaiPlus(e.target.value)} placeholder="ThaiPlus" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-            <input type="number" value={payShopee} onChange={(e) => setPayShopee(e.target.value)} placeholder="ShopeeFood" className="rounded-xl border border-slate-300 px-2.5 py-1.5" />
-          </div>
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payCash}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayCash)}
+      placeholder="เงินสด"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payKBank}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayKBank)}
+      placeholder="โอน KBank"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isShopeeChannel}
+      onKeyDown={preventMinusKey}
+      value={payOmsin}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayOmsin)}
+      placeholder="โอนออมสิน"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+    <input
+      type="number"
+      min="0"
+      onKeyDown={preventMinusKey}
+      value={payThaiPlus}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayThaiPlus)}
+      placeholder="ThaiPlus"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5"
+    />
+    <input
+      type="number"
+      min="0"
+      disabled={isWalkInOrPhone}
+      onKeyDown={preventMinusKey}
+      value={payShopee}
+      onChange={(e) => handleMoneyChange(e.target.value, setPayShopee)}
+      placeholder="ShopeeFood"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+    />
+  </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
-          <span className="text-sm font-semibold">ยอดสุทธิ</span>
-          <span className="text-xl font-bold text-amber-600">{totalAmount.toLocaleString()} บาท</span>
-        </div>
+        <div className="border-t border-slate-200 pt-3 space-y-1">
+  <div className="flex items-center justify-between">
+    <span className="text-sm font-semibold">ยอดสุทธิ</span>
+    <span className="text-xl font-bold text-amber-600">{totalAmount.toLocaleString()} บาท</span>
+  </div>
+  <div className="flex items-center justify-between text-xs">
+    <span className="text-slate-500">ยอดที่กรอกรวม: {enteredPaymentTotal.toLocaleString()} บาท</span>
+    {paymentDiff > 0 ? (
+      <span className="font-semibold text-rose-600">ยังขาดอีก {paymentDiff.toLocaleString()} บาท</span>
+    ) : paymentDiff < 0 ? (
+      <span className="font-semibold text-rose-600">เกินไป {Math.abs(paymentDiff).toLocaleString()} บาท</span>
+    ) : (
+      <span className="font-semibold text-emerald-600">ยอดครบพอดี ✓</span>
+    )}
+  </div>
+</div>
+{!hasTableOrCustomer && (
+  <p className="text-xs font-medium text-rose-600 text-center mb-1.5">
+    กรุณากรอกเลขโต๊ะ หรือชื่อลูกค้าอย่างน้อย 1 อย่างก่อนบันทึกบิล
+  </p>
+)}
 
         <button
           type="button"
-          disabled={cart.length === 0 || isSaving}
+          disabled={cart.length === 0 || isSaving || !isPaymentExact || !hasTableOrCustomer}
           onClick={handleCheckout}
           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
         >
@@ -1740,13 +1881,14 @@ function AnalyticsDashboard({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-2 pr-3">เลขบิล</th>
                 <th className="py-2 pr-3">วัน/เวลา</th>
                 <th className="py-2 pr-3">ช่องทาง / ลูกค้า</th>
                 <th className="py-2 pr-3">รายการ</th>
+                <th className="py-2 pr-3">ผู้บันทึก</th>
                 <th className="py-2 pr-3 text-right">ยอดสุทธิ</th>
                 <th className="py-2 text-right">จัดการ</th>
               </tr>
@@ -1759,7 +1901,8 @@ function AnalyticsDashboard({
                   <td className="py-2 pr-3">{o.channel} • {o.tableOrCustomer}</td>
                   <td className="py-2 pr-3 max-w-xs truncate">
                     {(o.items || []).map(i => `${i.name} x${i.quantity}`).join(', ')}
-                  </td>
+                    </td>
+                <td className="py-2 pr-3 text-slate-600">{(o as any).recordedBy || '-'}</td>
                   <td className="py-2 pr-3 text-right font-bold text-amber-600">{Number(o.totalAmount || 0).toLocaleString()}฿</td>
                   <td className="py-2 text-right space-x-1">
                     <button type="button" onClick={() => onEditOrder(o)} className="px-2 py-1 rounded bg-slate-100 text-slate-700">
