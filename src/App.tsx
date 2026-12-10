@@ -984,9 +984,9 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
   ) / 100;
   const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
   const isPaymentExact = paymentDiff === 0; 
-  const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
+  
   const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง'; 
-  const isChannelSelected = channel !== '';
+  
   const hasTableOrCustomer =
     String(tableNumber || '').trim().length > 0 ||
     String(customerName || '').trim().length > 0;
@@ -1461,7 +1461,7 @@ function ItemConfigModal({
         </div>
 
         <div className="flex gap-2">
-        {((isShopeeChannel ? ['กลับบ้าน'] : ['ทานที่ร้าน', 'กลับบ้าน']) as const).map((dt) => (
+        {(isShopeeChannel ? (['กลับบ้าน'] as const) : (['ทานที่ร้าน', 'กลับบ้าน'] as const)).map((dt) => (
             <button
               key={dt}
               type="button"
