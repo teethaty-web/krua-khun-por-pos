@@ -73,6 +73,7 @@ interface OrderRecord {
   tableNumber?: string;
   customerName?: string;
   tableOrCustomer: string;
+  guestCount?: number;
   shopeeOrderId?: string;
   appDiscount?: number;
   items: CartItem[];
@@ -875,6 +876,7 @@ function QuickPOSScreen({
 
   const [tableNumber, setTableNumber] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
+  const [guestCount, setGuestCount] = useState<string>('');
   const [shopeeOrderId, setShopeeOrderId] = useState<string>('');
   const [appDiscount, setAppDiscount] = useState<string>('');
   const [note, setNote] = useState<string>('');
@@ -896,6 +898,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       setChannel(editingOrder.channel || 'Walk-in');
       setTableNumber(editingOrder.tableNumber || '');
       setCustomerName(editingOrder.customerName || editingOrder.tableOrCustomer || '');
+      setGuestCount(editingOrder.guestCount ? String(editingOrder.guestCount) : '');
       setShopeeOrderId(editingOrder.shopeeOrderId || '');
       setAppDiscount(editingOrder.appDiscount ? String(editingOrder.appDiscount) : '');
       setNote(editingOrder.note || '');
@@ -990,11 +993,13 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
   const hasTableOrCustomer =
     String(tableNumber || '').trim().length > 0 ||
     String(customerName || '').trim().length > 0;
+    const hasValidGuestCount = !isWalkInOrPhone || Number(guestCount) >= 1;
 
   useEffect(() => {
     if (isShopeeChannel) {
       setPayCash('');
       setPayKBank('');
+      setGuestCount('');
       setPayOmsin('');
     } else if (isWalkInOrPhone) {
       setPayShopee('');
@@ -1042,6 +1047,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
         channel,
         tableNumber: channel === 'Walk-in' ? tableNumber.trim() : '',
         customerName: customerName.trim(),
+        guestCount: isWalkInOrPhone ? (Number(guestCount) || 0) : 0,
         tableOrCustomer:
           [
             channel === 'Walk-in' && tableNumber.trim() ? `โต๊ะ ${tableNumber.trim()}` : '',
@@ -1180,6 +1186,17 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
               <input type="text" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="เลขโต๊ะ" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
             )}
             <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="ชื่อลูกค้า" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+            {isWalkInOrPhone && (
+  <input
+    type="number"
+    min="1"
+    onKeyDown={preventMinusKey}
+    value={guestCount}
+    onChange={(e) => handleMoneyChange(e.target.value, setGuestCount)}
+    placeholder="จำนวนลูกค้า (คน)"
+    className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs"
+  />
+)}
             {channel === 'ShopeeFood' && (
               <input type="text" value={shopeeOrderId} onChange={(e) => setShopeeOrderId(e.target.value)} placeholder="เลขออเดอร์ ShopeeFood" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
             )}
@@ -1354,10 +1371,15 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     กรุณากรอกเลขโต๊ะ หรือชื่อลูกค้าอย่างน้อย 1 อย่างก่อนบันทึกบิล
   </p>
 )}
+{isWalkInOrPhone && !hasValidGuestCount && (
+  <p className="text-xs font-medium text-rose-600 text-center mb-1.5">
+    กรุณาระบุจำนวนลูกค้า (อย่างน้อย 1 คน) ก่อนบันทึกบิล
+  </p>
+)}
 
         <button
           type="button"
-          disabled={cart.length === 0 || isSaving || !isPaymentExact || !hasTableOrCustomer}
+          disabled={cart.length === 0 || isSaving || !isPaymentExact || !hasTableOrCustomer || !hasValidGuestCount}
           onClick={handleCheckout}
           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
         >
