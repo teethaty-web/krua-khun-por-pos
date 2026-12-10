@@ -889,6 +889,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
   const [payKBank, setPayKBank] = useState<string>('');
   const [payShopee, setPayShopee] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [showConfirmEditModal, setShowConfirmEditModal] = useState<boolean>(false);
 
   useEffect(() => {
     if (editingOrder) {
@@ -1076,7 +1077,9 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       };
       const targetBillNumber = String(orderPayload.billNumber || '').trim();
       const isDuplicateBill = (orders || []).some(
-        (ord) => String(ord.billNumber || '').trim() === targetBillNumber
+        (ord) =>
+          String(ord.billNumber || '').trim() === targetBillNumber &&
+          (!editingOrder || ord.id !== editingOrder.id)
       );
       
       if (isDuplicateBill) {
@@ -1088,6 +1091,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
 
       setCart([]);
       setTableNumber('');
+      setGuestCount(''); 
       setCustomerName('');
       setShopeeOrderId('');
       setAppDiscount('');
@@ -1380,7 +1384,13 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
         <button
           type="button"
           disabled={cart.length === 0 || isSaving || !isPaymentExact || !hasTableOrCustomer || !hasValidGuestCount}
-          onClick={handleCheckout}
+          onClick={() => {
+            if (editingOrder) {
+              setShowConfirmEditModal(true);
+            } else {
+              handleCheckout();
+            }
+          }}
           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white font-bold text-sm transition"
         >
           {isSaving ? 'กำลังบันทึก...' : editingOrder ? 'บันทึกการแก้ไขบิล' : 'บันทึกบิล'}
@@ -1395,6 +1405,47 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
           isShopeeChannel={isShopeeChannel}
         />
       )}
+      {showConfirmEditModal && editingOrder && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div className="text-center space-y-2">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 text-xl font-bold">
+          !
+        </div>
+        <h3 className="text-lg font-bold text-slate-800">
+          บันทึกการแก้ไขบิล
+        </h3>
+        <p className="text-sm text-slate-500">
+          ยืนยันการบันทึกการแก้ไขบิลเลขที่{' '}
+          <span className="font-semibold text-slate-700">
+            {editingOrder.billNumber || editingOrder.id}
+          </span>{' '}
+          ใช่หรือไม่ครับ?
+        </p>
+      </div>
+
+      <div className="flex gap-3 pt-2">
+        <button
+          type="button"
+          onClick={() => setShowConfirmEditModal(false)}
+          className="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+        >
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            setShowConfirmEditModal(false);
+            await handleCheckout();
+          }}
+          className="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-bold text-white hover:bg-amber-600 transition"
+        >
+          บันทึกการแก้ไขบิล
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
