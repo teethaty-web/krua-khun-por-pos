@@ -871,12 +871,15 @@ function QuickPOSScreen({
     const dd = String(dt.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   };
-  const [channel, setChannel] = useState<string>('Walk-in');
+  const [channel, setChannel] = useState<string>('');
+
   const [tableNumber, setTableNumber] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
   const [shopeeOrderId, setShopeeOrderId] = useState<string>('');
   const [appDiscount, setAppDiscount] = useState<string>('');
   const [note, setNote] = useState<string>('');
+const isChannelSelected = channel !== '';
+const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
 
   const [payCash, setPayCash] = useState<string>('');
   const [payOmsin, setPayOmsin] = useState<string>('');
@@ -943,7 +946,7 @@ function QuickPOSScreen({
         size: 'STD',
         price: Number(item.prices.STD ?? 10),
         quantity: 1,
-        packaging: 'ทานที่ร้าน',
+        packaging: isShopeeChannel ? 'กลับบ้าน' : 'ทานที่ร้าน',
         category: 'drink'
       }
     ]);
@@ -982,8 +985,8 @@ function QuickPOSScreen({
   const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
   const isPaymentExact = paymentDiff === 0; 
   const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
-  const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง';
-
+  const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง'; 
+  const isChannelSelected = channel !== '';
   const hasTableOrCustomer =
     String(tableNumber || '').trim().length > 0 ||
     String(customerName || '').trim().length > 0;
@@ -1202,8 +1205,12 @@ function QuickPOSScreen({
             </button>
           ))}
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        {!isChannelSelected && (
+  <div className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-sm font-semibold text-amber-700 text-center">
+    ⚠️ กรุณาเลือก "ประเภทการใช้บริการ" ด้านบนก่อนเลือกเมนู
+  </div>
+)}
+        <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2.5 transition ${!isChannelSelected ? 'pointer-events-none opacity-40 select-none' : ''}`}>
           {filteredMenu.map((item) => {
             const firstPrice = Object.values(item.prices)[0] ?? 0;
             return (
@@ -1363,6 +1370,7 @@ function QuickPOSScreen({
           item={configuringItem}
           onClose={() => setConfiguringItem(null)}
           onConfirm={handleAddConfiguredItem}
+          isShopeeChannel={isShopeeChannel}
         />
       )}
     </div>
@@ -1372,13 +1380,18 @@ function QuickPOSScreen({
 function ItemConfigModal({
   item,
   onClose,
-  onConfirm
+  
+  onConfirm,
+  isShopeeChannel
 }: {
   item: MenuItem;
   onClose: () => void;
   onConfirm: (itemData: Omit<CartItem, 'id'>) => void;
+  isShopeeChannel?: boolean;
 }) {
-  const [dineType, setDineType] = useState<'ทานที่ร้าน' | 'กลับบ้าน'>('ทานที่ร้าน');
+  const [dineType, setDineType] = useState<'ทานที่ร้าน' | 'กลับบ้าน'>(
+    isShopeeChannel ? 'กลับบ้าน' : 'ทานที่ร้าน'
+  );
   const [bagType, setBagType] = useState<BagTypeOption>('ถุง/ห่อกระดาษ');
   const sizeKeys = Object.keys(item.prices);
   const [size, setSize] = useState<string>(sizeKeys[0]);
@@ -1448,7 +1461,7 @@ function ItemConfigModal({
         </div>
 
         <div className="flex gap-2">
-          {(['ทานที่ร้าน', 'กลับบ้าน'] as const).map((dt) => (
+        {((isShopeeChannel ? ['กลับบ้าน'] : ['ทานที่ร้าน', 'กลับบ้าน']) as const).map((dt) => (
             <button
               key={dt}
               type="button"
