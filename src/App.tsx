@@ -1217,7 +1217,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
               <button
                 key={item.id}
                 type="button"
-                onClick={() => (item.isDrink ? handleQuickAddDrink(item) : setConfiguringItem(item))}
+                onClick={() => setConfiguringItem(item)}
                 className="text-left bg-white hover:border-amber-400 border border-slate-200 rounded-2xl p-3.5 transition flex flex-col justify-between"
               >
                 <span className="font-semibold text-sm text-slate-800">{item.name}</span>
