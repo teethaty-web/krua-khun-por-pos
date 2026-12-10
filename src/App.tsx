@@ -1791,6 +1791,32 @@ function AnalyticsDashboard({
       return true;
     });
   }, [timeframeOrders, searchTerm, selectedStaff, billFilterDate, billFilterStartHour, billFilterEndHour]);
+  const tableStats = useMemo(() => {
+    const map: Record<string, { table: string; totalSales: number; totalGuests: number; billCount: number }> = {};
+  
+    filteredOrders.forEach((order) => {
+      // นับเฉพาะบิล Walk-in ที่มีระบุเลขโต๊ะ
+      if (order.channel === 'Walk-in' && order.tableNumber && order.tableNumber.trim() !== '') {
+        const tbl = order.tableNumber.trim();
+        if (!map[tbl]) {
+          map[tbl] = { table: tbl, totalSales: 0, totalGuests: 0, billCount: 0 };
+        }
+        map[tbl].totalSales += Number(order.totalAmount) || 0;
+        map[tbl].totalGuests += Number(order.guestCount) || 0;
+        map[tbl].billCount += 1;
+      }
+    });
+  
+    const list = Object.values(map);
+    if (list.length === 0) {
+      return { bestSalesTable: null, mostGuestsTable: null };
+    }
+  
+    const bestSalesTable = [...list].sort((a, b) => b.totalSales - a.totalSales)[0];
+    const mostGuestsTable = [...list].sort((a, b) => b.totalGuests - a.totalGuests)[0];
+  
+    return { bestSalesTable, mostGuestsTable };
+  }, [filteredOrders]);
 
   const exportToCSV = () => {
     const headers = [
@@ -1928,8 +1954,55 @@ function AnalyticsDashboard({
           </div>
         </div>
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  {/* โต๊ะที่ขายดีที่สุด */}
+  <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+    <div>
+      <p className="text-xs font-medium text-slate-500">โต๊ะที่ขายดีที่สุด</p>
+      {tableStats.bestSalesTable ? (
+        <>
+          <p className="text-lg font-bold text-amber-600 mt-0.5">
+            โต๊ะ {tableStats.bestSalesTable.table}
+          </p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            ยอดขาย {tableStats.bestSalesTable.totalSales.toLocaleString()} บาท ({tableStats.bestSalesTable.billCount} บิล)
+          </p>
+        </>
+      ) : (
+        <p className="text-sm text-slate-400 mt-1">ยังไม่มีข้อมูลโต๊ะ</p>
+      )}
+    </div>
+    <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">
+      🏆
+    </div>
+  </div>
+
+  {/* โต๊ะที่คนเยอะที่สุด */}
+  <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+    <div>
+      <p className="text-xs font-medium text-slate-500">โต๊ะที่คนเยอะที่สุด</p>
+      {tableStats.mostGuestsTable && tableStats.mostGuestsTable.totalGuests > 0 ? (
+        <>
+          <p className="text-lg font-bold text-emerald-600 mt-0.5">
+            โต๊ะ {tableStats.mostGuestsTable.table}
+          </p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            รวมทั้งหมด {tableStats.mostGuestsTable.totalGuests.toLocaleString()} คน ({tableStats.mostGuestsTable.billCount} บิล)
+          </p>
+        </>
+      ) : (
+        <p className="text-sm text-slate-400 mt-1">ยังไม่มีข้อมูลจำนวนคน</p>
+      )}
+    </div>
+    <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">
+      👥
+    </div>
+  </div>
+</div>
+
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold">รายการบิล ({filteredOrders.length})</h3>
           <div className="flex flex-wrap items-center gap-2">
