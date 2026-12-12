@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ShoppingBag, BarChart3, Utensils, Plus, Minus, Trash2,
   CheckCircle2, FileSpreadsheet, Store, RefreshCw, Search,
-  Smartphone, Edit3, Calendar, TrendingUp, Clock, X, 
+  Smartphone, Edit3, Calendar, TrendingUp, Clock, X, Users, LogOut, Lock, UserPlus, ShieldCheck,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
