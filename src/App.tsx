@@ -2,8 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ShoppingBag, BarChart3, Utensils, Plus, Minus, Trash2,
   CheckCircle2, FileSpreadsheet, Store, RefreshCw, Search,
-  Smartphone, Edit3, Calendar, TrendingUp, Clock, X, Phone,
-  Users, Lock, LogOut, ShieldCheck, UserPlus
+  Smartphone, Edit3, Calendar, TrendingUp, Clock, X, 
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -55,6 +54,7 @@ interface CartItem {
 }
 
 interface PaymentBreakdown {
+  outsideJob?: number;
   cash: number;
   transfer: number;
   thaiplus: number;
@@ -882,11 +882,13 @@ function QuickPOSScreen({
   const [note, setNote] = useState<string>('');
 const isChannelSelected = channel !== '';
 const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
+const isOutsideJobChannel = channel === 'งานนอก';
 
   const [payCash, setPayCash] = useState<string>('');
   const [payOmsin, setPayOmsin] = useState<string>('');
   const [payThaiPlus, setPayThaiPlus] = useState<string>('');
   const [payKBank, setPayKBank] = useState<string>('');
+  const [payOutsideJob, setPayOutsideJob] = useState<string>('');
   const [payShopee, setPayShopee] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [showConfirmEditModal, setShowConfirmEditModal] = useState<boolean>(false);
@@ -908,6 +910,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       setPayCash(p.cash ? String(p.cash) : '');
       setPayOmsin(p.omsin ? String(p.omsin) : '');
       setPayThaiPlus(p.thaiplus ? String(p.thaiplus) : '');
+      setPayOutsideJob(p.outsideJob ? String(p.outsideJob) : '');
       setPayKBank(p.kbank ? String(p.kbank) : '');
       setPayShopee(p.shopee ? String(p.shopee) : '');
     }
@@ -916,6 +919,19 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
   const liveBillNumber = useMemo(() => {
     return generateBillNumber({ date, time, channel, tableOrCustomer: tableNumber, shopeeOrderId });
   }, [date, time, channel, tableNumber, shopeeOrderId]);
+  useEffect(() => {
+    if (isOutsideJobChannel) {
+      setTableNumber('');
+      setGuestCount('');
+      setPayCash('');
+      setPayOmsin('');
+      setPayThaiPlus('');
+      setPayKBank('');
+      setPayShopee('');
+    } else {
+      setPayOutsideJob('');
+    }
+  }, [isOutsideJobChannel]);
 
   const filteredMenu = useMemo(() => {
     if (selectedCategory === 'all') return MENU_ITEMS;
@@ -934,7 +950,8 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     (Number(payOmsin) || 0) +
     (Number(payThaiPlus) || 0) +
     (Number(payKBank) || 0) +
-    (Number(payShopee) || 0);
+    (Number(payShopee) || 0) +
+   (Number(payOutsideJob) || 0);
 
   const handleAddConfiguredItem = (configured: Omit<CartItem, 'id'>) => {
     setCart(prev => [...prev, { ...configured, id: `cart-${Date.now()}-${Math.random()}` }]);
@@ -983,7 +1000,8 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       (Number(payKBank) || 0) +
       (Number(payOmsin) || 0) +
       (Number(payThaiPlus) || 0) +
-      (Number(payShopee) || 0)
+      (Number(payShopee) || 0) +
+      (Number(payOutsideJob) || 0)
     ) * 100
   ) / 100;
   const paymentDiff = Math.round((totalAmount - enteredPaymentTotal) * 100) / 100;
@@ -992,9 +1010,10 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
   const isWalkInOrPhone = channel === 'Walk-in' || channel === 'โทรศัพท์สั่ง'; 
   
   const hasTableOrCustomer =
+  isOutsideJobChannel ||
     String(tableNumber || '').trim().length > 0 ||
     String(customerName || '').trim().length > 0;
-    const hasValidGuestCount = !isWalkInOrPhone || Number(guestCount) >= 1;
+    const hasValidGuestCount = !isWalkInOrPhone || isOutsideJobChannel || Number(guestCount) >= 1;
 
   useEffect(() => {
     if (isShopeeChannel) {
@@ -1072,7 +1091,9 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
           thaiplus: thaiPlusVal,
           omsin: omsinVal,
           kbank: kbankVal,
-          shopee: shopeeVal
+          shopee: shopeeVal,
+          outsideJob: Number(payOutsideJob) || 0
+
         }
       };
       const targetBillNumber = String(orderPayload.billNumber || '').trim();
@@ -1101,6 +1122,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       setPayThaiPlus('');
       setPayKBank('');
       setPayShopee('');
+      setPayOutsideJob('');
       if (!rememberDate) {
         setDate(new Date().toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' }));
         setTime(new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
@@ -1122,6 +1144,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
                 onClick={onCancelEdit}
                 className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"
               >
+                setPayOutsideJob('');
                 ยกเลิกการแก้ไข
               </button>
             )}
@@ -1182,6 +1205,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
               <option value="Walk-in">Walk-in</option>
               <option value="โทรศัพท์สั่ง">โทรศัพท์สั่ง</option>
               <option value="ShopeeFood">ShopeeFood</option>
+              <option value="งานนอก">งานนอก</option>
             </select>
           </div>
 
@@ -1190,7 +1214,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
               <input type="text" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="เลขโต๊ะ" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
             )}
             <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="ชื่อลูกค้า" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
-            {isWalkInOrPhone && (
+            {isWalkInOrPhone && !isOutsideJobChannel && (
   <input
     type="number"
     min="1"
@@ -1305,7 +1329,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     <input
       type="number"
       min="0"
-      disabled={isShopeeChannel}
+      disabled={isOutsideJobChannel || isShopeeChannel}
       onKeyDown={preventMinusKey}
       value={payCash}
       onChange={(e) => handleMoneyChange(e.target.value, setPayCash)}
@@ -1315,7 +1339,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     <input
       type="number"
       min="0"
-      disabled={isShopeeChannel}
+      disabled={isOutsideJobChannel || isShopeeChannel}
       onKeyDown={preventMinusKey}
       value={payKBank}
       onChange={(e) => handleMoneyChange(e.target.value, setPayKBank)}
@@ -1325,7 +1349,7 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     <input
       type="number"
       min="0"
-      disabled={isShopeeChannel}
+      disabled={isOutsideJobChannel || isShopeeChannel}
       onKeyDown={preventMinusKey}
       value={payOmsin}
       onChange={(e) => handleMoneyChange(e.target.value, setPayOmsin)}
@@ -1334,17 +1358,17 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
     />
     <input
       type="number"
-      min="0"
+      min="0" disabled={isOutsideJobChannel}
       onKeyDown={preventMinusKey}
       value={payThaiPlus}
       onChange={(e) => handleMoneyChange(e.target.value, setPayThaiPlus)}
       placeholder="ThaiPlus"
-      className="rounded-xl border border-slate-300 px-2.5 py-1.5"
+      className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
     />
     <input
       type="number"
       min="0"
-      disabled={isWalkInOrPhone}
+      disabled={isOutsideJobChannel || isWalkInOrPhone}
       onKeyDown={preventMinusKey}
       value={payShopee}
       onChange={(e) => handleMoneyChange(e.target.value, setPayShopee)}
@@ -1352,6 +1376,17 @@ const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
       className="rounded-xl border border-slate-300 px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
     />
   </div>
+{isOutsideJobChannel && (
+  <input
+    type="number"
+    min="0"
+    onKeyDown={preventMinusKey}
+    value={payOutsideJob}
+    onChange={(e) => handleMoneyChange(e.target.value, setPayOutsideJob)}
+    placeholder="งานนอก (บาท)"
+    className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5"
+  />
+)}
         </div>
 
         <div className="border-t border-slate-200 pt-3 space-y-1">
