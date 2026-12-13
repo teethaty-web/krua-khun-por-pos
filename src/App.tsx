@@ -151,7 +151,11 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'e5', name: 'Topping ไก่', category: 'extra', prices: { STD: 20 }, canChangeToKhaoMan: false },
   { id: 'e6', name: 'Topping หมูกรอบ', category: 'extra', prices: { STD: 25 }, canChangeToKhaoMan: false },
   { id: 'e7', name: 'Topping พริกขิง', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
-  { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false }
+  { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
+  { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
+    { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
+  { id: 'e9', name: 'Topping หมูแดง', category: 'extra', prices: { STD: 20 }, canChangeToKhaoMan: false }
+
 ];
 
 const TOPPING_GROUPS: Record<'red_pork' | 'chicken_rice' | 'suki', ToppingOption[]> = {
