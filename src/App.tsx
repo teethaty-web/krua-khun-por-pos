@@ -881,6 +881,29 @@ function QuickPOSScreen({
 
   const [tableNumber, setTableNumber] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
+  const [showCustomerSuggestions, setShowCustomerSuggestions] = useState<boolean>(false);
+
+const pastCustomerNames = useMemo(() => {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  (orders || []).forEach((o) => {
+    const rawName = (o.customerName || '').trim();
+    if (rawName && !seen.has(rawName)) {
+      seen.add(rawName);
+      names.push(rawName);
+    }
+  });
+  return names;
+}, [orders]);
+
+const filteredCustomerSuggestions = useMemo(() => {
+  const query = customerName.trim().toLowerCase();
+  if (!query) return [];
+  return pastCustomerNames
+    .filter((name) => name.toLowerCase().includes(query) && name.toLowerCase() !== query)
+    .slice(0, 6);
+}, [customerName, pastCustomerNames]);
+
   const [guestCount, setGuestCount] = useState<string>('');
   const [shopeeOrderId, setShopeeOrderId] = useState<string>('');
   const [appDiscount, setAppDiscount] = useState<string>('');
@@ -1218,7 +1241,42 @@ const isOutsideJobChannel = channel === 'งานนอก';
             {channel === 'Walk-in' && (
               <input type="text" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="เลขโต๊ะ" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
             )}
-            <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="ชื่อลูกค้า" className="rounded-xl border border-slate-300 px-2.5 py-2 text-xs" />
+           <div className="relative">
+  <input
+    type="text"
+    value={customerName}
+    onFocus={() => setShowCustomerSuggestions(true)}
+    onBlur={() => {
+      setTimeout(() => setShowCustomerSuggestions(false), 150);
+    }}
+    onChange={(e) => {
+      setCustomerName(e.target.value);
+      setShowCustomerSuggestions(true);
+    }}
+    placeholder="ชื่อลูกค้า"
+    className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs"
+  />
+  {showCustomerSuggestions && filteredCustomerSuggestions.length > 0 && (
+    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+      {filteredCustomerSuggestions.map((suggestedName) => (
+        <button
+          key={suggestedName}
+          type="button"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setCustomerName(suggestedName);
+            setShowCustomerSuggestions(false);
+          }}
+          className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition border-b border-slate-100 last:border-b-0 flex items-center justify-between"
+        >
+          <span>{suggestedName}</span>
+          <span className="text-[10px] text-slate-400">ลูกค้าเดิม</span>
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
             {isWalkInOrPhone && !isOutsideJobChannel && (
   <input
     type="number"
