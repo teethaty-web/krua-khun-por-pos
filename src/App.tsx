@@ -865,7 +865,7 @@ function QuickPOSScreen({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [configuringItem, setConfiguringItem] = useState<MenuItem | null>(null);
-  const [drinkSubModalItem, setDrinkSubModalItem] = useState<MenuItem | null>(null);
+
 
   const [rememberDate, setRememberDate] = useState<boolean>(true);
   const [dayOfWeek, setDayOfWeek] = useState<string>('ศุกร์');
@@ -883,7 +883,7 @@ function QuickPOSScreen({
     return `${yyyy}-${mm}-${dd}`;
   };
   const [channel, setChannel] = useState<string>('');
-
+  
   const [tableNumber, setTableNumber] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
   const [showCustomerSuggestions, setShowCustomerSuggestions] = useState<boolean>(false);
@@ -981,6 +981,7 @@ setExtraChargeReason(editingOrder.extraChargeReason || '');
 
   const discountNum = Number(appDiscount) || 0;
 const extraChargeNum = Number(extraCharge) || 0;
+
 const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
 
   const totalPaid =
@@ -996,10 +997,7 @@ const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
     setConfiguringItem(null);
   };
   const handleQuickAddDrink = (item: MenuItem) => {
-    if (item.id === 'd2') {
-      setDrinkSubModalItem(item);
-      return;
-    }
+   
     setCart(prev => [
       ...prev,
       {
@@ -1012,25 +1010,9 @@ const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
         category: 'drink'
       }
     ]);
-  };
-  
-  const handleSelectSubDrink = (subDrinkName: string, price = 15) => {
-    setCart(prev => [
-      ...prev,
-      {
-        id: `cart-${Date.now()}-${Math.random()}`,
-        name: `น้ำอัดลม/สมุนไพร (${subDrinkName})`,
-        size: 'STD',
-        price,
-        quantity: 1,
-        packaging: isShopeeChannel ? 'กลับบ้าน' : 'ทานที่ร้าน',
-        category: 'drink'
-      }
-    ]);
-    setDrinkSubModalItem(null);
-  };
- 
+  }; 
 
+ 
   const updateCartQty = (id: string, delta: number) => {
     setCart(prev =>
       prev
@@ -1412,6 +1394,30 @@ const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
   />
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="หมายเหตุ" className="rounded-xl border border-slate-300 px-2.5 py-2" />
         </div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+  <input
+    type="number"
+    min="0"
+    onKeyDown={preventMinusKey}
+    value={extraCharge}
+    onChange={(e) => handleMoneyChange(e.target.value, setExtraCharge)}
+    placeholder="คิดเงินเพิ่ม (บาท)"
+    className="rounded-xl border border-amber-300 bg-amber-50/40 px-2.5 py-2"
+  />
+  <div className="relative">
+    <input
+      type="text"
+      maxLength={100}
+      value={extraChargeReason}
+      onChange={(e) => setExtraChargeReason(e.target.value.slice(0, 100))}
+      placeholder="สาเหตุคิดเพิ่ม (ไม่เกิน 100 ตัวอักษร)"
+      className="w-full rounded-xl border border-slate-300 px-2.5 py-2 pr-11"
+    />
+    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+      {extraChargeReason.length}/100
+    </span>
+  </div>
+</div>
 
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between">
@@ -1579,35 +1585,7 @@ const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
     </div>
   </div>
 )}
-{drinkSubModalItem && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-bold text-base text-slate-800">เลือกเครื่องดื่ม (15฿)</h3>
-        <button
-          type="button"
-          onClick={() => setDrinkSubModalItem(null)}
-          className="text-slate-400 hover:text-slate-600"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-      <div className="grid grid-cols-1 gap-2">
-        {(['Coke', 'Coke Zero', 'น้ำเก๊กฮวย', 'น้ำกระเจี๊ยบ', 'น้ำลำใย'] as const).map((drinkName) => (
-          <button
-            key={drinkName}
-            type="button"
-            onClick={() => handleSelectSubDrink(drinkName, 15)}
-            className="w-full flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 hover:border-amber-500 hover:bg-amber-50 hover:text-amber-800 transition"
-          >
-            <span>{drinkName}</span>
-            <span className="font-bold text-amber-600">15 ฿</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  </div>
-)}
+
     </div>
   );
 }
