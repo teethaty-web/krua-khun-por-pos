@@ -1632,6 +1632,8 @@ function ItemConfigModal({
   const [size, setSize] = useState<string>(sizeKeys[0]);
   const [isKhaoMan, setIsKhaoMan] = useState<boolean>(false);
   const [soupType, setSoupType] = useState<'น้ำ' | 'แห้ง'>('น้ำ');
+  const [selectedSubDrink, setSelectedSubDrink] = useState<string>('Coke');
+
   const [selectedToppings, setSelectedToppings] = useState<ToppingOption[]>([]);
 
   const availableToppings = item.toppingGroup ? (TOPPING_GROUPS[item.toppingGroup] || []) : [];
@@ -1652,23 +1654,26 @@ function ItemConfigModal({
     ? ['ถุง/ห่อกระดาษ']
     : ['ถุง/ห่อกระดาษ', 'กล่อง PP'];
 
-  const handleConfirm = () => {
-    const parts = [item.name];
-    if (item.canChangeToKhaoMan && isKhaoMan) parts.push('(ข้าวมัน)');
-    if (item.hasSoupOption) parts.push(`(${soupType})`);
-    if (selectedToppings.length > 0) {
-      parts.push(`+ ${selectedToppings.map(t => t.name).join(', ')}`);
-    }
-
-    onConfirm({
-      name: parts.join(' '),
-      size,
-      price: finalPrice,
-      quantity: 1,
-      packaging: dineType === 'ทานที่ร้าน' ? 'ทานที่ร้าน' : bagType,
-      category: item.category
-    });
-  };
+    const handleConfirm = () => {
+      const parts = [item.name];
+      if (item.id === 'd2' && selectedSubDrink) {
+        parts.push(`(${selectedSubDrink})`);
+      }
+      if (item.canChangeToKhaoMan && isKhaoMan) parts.push('(ข้าวมัน)');
+      if (item.hasSoupOption) parts.push(`(${soupType})`);
+      if (selectedToppings.length > 0) {
+        parts.push('+ ' + selectedToppings.map(t => t.name).join(', '));
+      }
+      onConfirm({
+        name: parts.join(' '),
+        size,
+        price: finalPrice,
+        quantity: 1,
+        packaging: dineType === 'ทานที่ร้าน' ? 'ทานที่ร้าน' : bagType,
+        category: item.category
+      });
+    };
+      
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
@@ -1709,6 +1714,28 @@ function ItemConfigModal({
             </button>
           ))}
         </div>
+        {item.id === 'd2' && (
+  <div className="space-y-1.5">
+    <div className="text-xs font-medium text-slate-600">เลือกชนิดเครื่องดื่ม (15฿)</div>
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+      {(['Coke', 'Coke Zero', 'น้ำเก๊กฮวย', 'น้ำกระเจี๊ยบ', 'น้ำลำใย'] as const).map((subDrink) => (
+        <button
+          key={subDrink}
+          type="button"
+          onClick={() => setSelectedSubDrink(subDrink)}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border text-left transition ${
+            selectedSubDrink === subDrink
+              ? 'bg-amber-500 text-white border-amber-500'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-amber-400'
+          }`}
+        >
+          {subDrink} (15฿)
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
 
         {dineType === 'กลับบ้าน' && (
           <div className="flex gap-2">
