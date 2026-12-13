@@ -76,6 +76,8 @@ interface OrderRecord {
   guestCount?: number;
   shopeeOrderId?: string;
   appDiscount?: number;
+  extraCharge?: number;
+extraChargeReason?: string;
   items: CartItem[];
   totalAmount: number;
   payments?: PaymentBreakdown;
@@ -380,6 +382,8 @@ export default function App() {
               tableOrCustomer: String(data.tableOrCustomer ?? 'ลูกค้าหน้าร้าน'),
               shopeeOrderId: data.shopeeOrderId ? String(data.shopeeOrderId) : '',
               appDiscount: Number(data.appDiscount ?? 0),
+              extraCharge: Number(data.extraCharge ?? 0),
+  extraChargeReason: String(data.extraChargeReason ?? ''),
               items: Array.isArray(data.items) ? data.items : [],
               totalAmount: Number(data.totalAmount ?? 0),
               payments: data.payments,
@@ -861,6 +865,7 @@ function QuickPOSScreen({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [configuringItem, setConfiguringItem] = useState<MenuItem | null>(null);
+  const [drinkSubModalItem, setDrinkSubModalItem] = useState<MenuItem | null>(null);
 
   const [rememberDate, setRememberDate] = useState<boolean>(true);
   const [dayOfWeek, setDayOfWeek] = useState<string>('ศุกร์');
@@ -907,6 +912,8 @@ const filteredCustomerSuggestions = useMemo(() => {
   const [guestCount, setGuestCount] = useState<string>('');
   const [shopeeOrderId, setShopeeOrderId] = useState<string>('');
   const [appDiscount, setAppDiscount] = useState<string>('');
+  const [extraCharge, setExtraCharge] = useState<string>('');
+const [extraChargeReason, setExtraChargeReason] = useState<string>('');
   const [note, setNote] = useState<string>('');
 const isChannelSelected = channel !== '';
 const isShopeeChannel = channel === 'Shopee' || channel === 'ShopeeFood';
@@ -932,6 +939,8 @@ const isOutsideJobChannel = channel === 'งานนอก';
       setGuestCount(editingOrder.guestCount ? String(editingOrder.guestCount) : '');
       setShopeeOrderId(editingOrder.shopeeOrderId || '');
       setAppDiscount(editingOrder.appDiscount ? String(editingOrder.appDiscount) : '');
+      setExtraCharge(editingOrder.extraCharge ? String(editingOrder.extraCharge) : '');
+setExtraChargeReason(editingOrder.extraChargeReason || '');
       setNote(editingOrder.note || '');
       setCart((editingOrder.items || []).map((it, idx) => ({ ...it, id: it.id || `edit-${idx}` })));
       const p: PaymentBreakdown = editingOrder.payments || { cash: 0, transfer: 0, thaiplus: 0, omsin: 0, kbank: 0, shopee: 0 };
@@ -971,7 +980,8 @@ const isOutsideJobChannel = channel === 'งานนอก';
   }, [cart]);
 
   const discountNum = Number(appDiscount) || 0;
-  const totalAmount = Math.max(0, subtotal - discountNum);
+const extraChargeNum = Number(extraCharge) || 0;
+const totalAmount = Math.max(0, subtotal - discountNum + extraChargeNum);
 
   const totalPaid =
     (Number(payCash) || 0) +
@@ -985,8 +995,11 @@ const isOutsideJobChannel = channel === 'งานนอก';
     setCart(prev => [...prev, { ...configured, id: `cart-${Date.now()}-${Math.random()}` }]);
     setConfiguringItem(null);
   };
-
   const handleQuickAddDrink = (item: MenuItem) => {
+    if (item.id === 'd2') {
+      setDrinkSubModalItem(item);
+      return;
+    }
     setCart(prev => [
       ...prev,
       {
@@ -1000,6 +1013,23 @@ const isOutsideJobChannel = channel === 'งานนอก';
       }
     ]);
   };
+  
+  const handleSelectSubDrink = (subDrinkName: string, price = 15) => {
+    setCart(prev => [
+      ...prev,
+      {
+        id: `cart-${Date.now()}-${Math.random()}`,
+        name: `น้ำอัดลม/สมุนไพร (${subDrinkName})`,
+        size: 'STD',
+        price,
+        quantity: 1,
+        packaging: isShopeeChannel ? 'กลับบ้าน' : 'ทานที่ร้าน',
+        category: 'drink'
+      }
+    ]);
+    setDrinkSubModalItem(null);
+  };
+ 
 
   const updateCartQty = (id: string, delta: number) => {
     setCart(prev =>
@@ -1110,6 +1140,8 @@ const isOutsideJobChannel = channel === 'งานนอก';
               : 'ลูกค้าหน้าร้าน'),
         shopeeOrderId: channel === 'ShopeeFood' ? shopeeOrderId.trim() : '',
         appDiscount: discountNum,
+        extraCharge: extraChargeNum,
+  extraChargeReason: extraChargeReason.trim(),
         note: note.trim(),
         items: cart,
         totalAmount,
@@ -1144,6 +1176,8 @@ const isOutsideJobChannel = channel === 'งานนอก';
       setCustomerName('');
       setShopeeOrderId('');
       setAppDiscount('');
+      setExtraCharge('');
+  setExtraChargeReason('');
       setNote('');
       setPayCash('');
       setPayOmsin('');
@@ -1541,6 +1575,35 @@ const isOutsideJobChannel = channel === 'งานนอก';
         >
           บันทึกการแก้ไขบิล
         </button>
+      </div>
+    </div>
+  </div>
+)}
+{drinkSubModalItem && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-bold text-base text-slate-800">เลือกเครื่องดื่ม (15฿)</h3>
+        <button
+          type="button"
+          onClick={() => setDrinkSubModalItem(null)}
+          className="text-slate-400 hover:text-slate-600"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="grid grid-cols-1 gap-2">
+        {(['Coke', 'Coke Zero', 'น้ำเก๊กฮวย', 'น้ำกระเจี๊ยบ', 'น้ำลำใย'] as const).map((drinkName) => (
+          <button
+            key={drinkName}
+            type="button"
+            onClick={() => handleSelectSubDrink(drinkName, 15)}
+            className="w-full flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 hover:border-amber-500 hover:bg-amber-50 hover:text-amber-800 transition"
+          >
+            <span>{drinkName}</span>
+            <span className="font-bold text-amber-600">15 ฿</span>
+          </button>
+        ))}
       </div>
     </div>
   </div>
