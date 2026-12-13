@@ -1385,6 +1385,7 @@ const isOutsideJobChannel = channel === 'งานนอก';
             <div className="flex flex-wrap gap-1">
               <button type="button" onClick={() => handleFillFullPayment('cash')} className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">เงินสดเต็ม</button>
               <button type="button" onClick={() => handleFillFullPayment('kbank')} className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">โอนเต็ม</button>
+              <button type="button" onClick={() => handleFillFullPayment('omsin')} className="px-2 py-0.5 rounded bg-pink-50 text-pink-700 font-medium">โอนออมสินเต็ม</button>
               <button type="button" onClick={() => handleFillFullPayment('shopee')} className="px-2 py-0.5 rounded bg-orange-50 text-orange-700 font-medium">Shopeeเต็ม</button>
             </div>
           </div>
