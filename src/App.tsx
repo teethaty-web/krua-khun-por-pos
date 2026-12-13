@@ -152,33 +152,34 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'e6', name: 'Topping หมูกรอบ', category: 'extra', prices: { STD: 25 }, canChangeToKhaoMan: false },
   { id: 'e7', name: 'Topping พริกขิง', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
   { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
-  { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
-    { id: 'e8', name: 'Topping น้ำจิ้มเต้าเจี้ยว', category: 'extra', prices: { STD: 3 }, canChangeToKhaoMan: false },
   { id: 'e9', name: 'Topping หมูแดง', category: 'extra', prices: { STD: 20 }, canChangeToKhaoMan: false }
 
 ];
-
-const TOPPING_GROUPS: Record<'red_pork' | 'chicken_rice' | 'suki', ToppingOption[]> = {
-  red_pork: [
-    { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 },
-    { id: 't_rice', name: 'เพิ่มข้าว 30 กรัม', price: 5 },
-    { id: 't_red', name: 'Topping หมูแดง', price: 20 },
-    { id: 't_crispy', name: 'Topping หมูกรอบ', price: 25 },
-    { id: 't_onsen', name: 'ไข่ออนเซ็น', price: 15 }
-  ],
-  chicken_rice: [
-    { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 },
-    { id: 't_rice', name: 'เพิ่มข้าว 30 กรัม', price: 5 },
-    { id: 't_chk', name: 'Topping ไก่', price: 20 },
-    { id: 't_crispy', name: 'Topping หมูกรอบ', price: 25 },
-    { id: 't_ginger', name: 'พริกขิง', price: 3 },
-    { id: 't_sauce', name: 'น้ำจิ้มเต้าเจี้ยว', price: 3 }
-  ],
-  suki: [
-    { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 }
-  ]
-};
-
+    const TOPPING_GROUPS: Record<'red_pork' | 'chicken_rice' | 'suki', ToppingOption[]> = {
+      red_pork: [
+        { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 },
+        { id: 't_rice', name: 'เพิ่มข้าว 30 กรัม', price: 5 },
+        { id: 't_red', name: 'Topping หมูแดง', price: 20 },
+        { id: 't_crispy', name: 'Topping หมูกรอบ', price: 25 },
+        { id: 't_chk_boiled', name: 'Topping ไก่ต้ม', price: 20 },
+        { id: 't_onsen', name: 'ไข่ออนเซ็น', price: 15 },
+      ],
+      chicken_rice: [
+        { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 },
+        { id: 't_rice', name: 'เพิ่มข้าว 30 กรัม', price: 5 },
+        { id: 't_chk', name: 'Topping ไก่', price: 20 },
+        { id: 't_red', name: 'Topping หมูแดง', price: 20 },
+        { id: 't_crispy', name: 'Topping หมูกรอบ', price: 25 },
+        { id: 't_onsen', name: 'ไข่ออนเซ็น', price: 15 },
+        { id: 't_ginger', name: 'พริกขิง', price: 3 },
+        { id: 't_sauce', name: 'น้ำจิ้มเต้าเจี้ยว', price: 3 },
+      ],
+      suki: [
+        { id: 't_egg', name: 'ไข่ต้มเต็มฟอง', price: 10 },
+        { id: 't_egg_raw', name: 'ไข่ไก่', price: 10 },
+        { id: 't_onsen', name: 'ไข่ออนเซ็น', price: 15 },
+      ],
+    };
 const CATEGORIES: { id: string; label: string }[] = [
   { id: 'all', label: 'ทั้งหมด' },
   { id: 'rice', label: 'ข้าวหน้าต่างๆ' },
